@@ -13,7 +13,7 @@ public class PSFullGC extends FullGC {
     }
 
     public PSFullGC(DateTimeStamp timeStamp, GCCause cause, double duration) {
-        this(timeStamp, GarbageCollectionTypes.PSFull, cause, duration);
+        this(timeStamp, GarbageCollectionTypes.PS_FULL, cause, duration);
     }
 
 }

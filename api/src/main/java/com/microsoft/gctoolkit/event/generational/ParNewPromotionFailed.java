@@ -9,7 +9,7 @@ import com.microsoft.gctoolkit.time.DateTimeStamp;
 public class ParNewPromotionFailed extends ParNew {
 
     public ParNewPromotionFailed(DateTimeStamp dateTimeStamp, GCCause gcCause, double pauseTime) {
-        super(dateTimeStamp, GarbageCollectionTypes.ParNewPromotionFailed, gcCause, pauseTime);
+        super(dateTimeStamp, GarbageCollectionTypes.PAR_NEW_PROMOTION_FAILED, gcCause, pauseTime);
     }
 
     public ParNewPromotionFailed(DateTimeStamp dateTimeStamp, double pauseTime) {

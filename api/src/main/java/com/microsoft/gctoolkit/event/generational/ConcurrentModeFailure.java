@@ -9,6 +9,6 @@ import com.microsoft.gctoolkit.time.DateTimeStamp;
 public class ConcurrentModeFailure extends FullGC implements CMSPhase {
 
     public ConcurrentModeFailure(DateTimeStamp timeStamp, GCCause cause, double duration) {
-        super(timeStamp, GarbageCollectionTypes.ConcurrentModeFailure, cause, duration);
+        super(timeStamp, GarbageCollectionTypes.CONCURRENT_MODE_FAILURE, cause, duration);
     }
 }

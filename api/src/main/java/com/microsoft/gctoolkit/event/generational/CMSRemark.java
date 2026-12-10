@@ -13,7 +13,7 @@ public class CMSRemark extends CMSPauseEvent {
     }
 
     public CMSRemark(DateTimeStamp timeStamp, GCCause gcCause, double duration) {
-        super(timeStamp, GarbageCollectionTypes.Remark, gcCause, duration);
+        super(timeStamp, GarbageCollectionTypes.REMARK, gcCause, duration);
     }
 
 

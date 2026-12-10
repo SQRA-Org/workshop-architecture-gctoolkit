@@ -47,7 +47,7 @@ public class G1Young extends G1RealPause {
     }
 
     public G1Young(DateTimeStamp dateTimeStamp, GCCause gcCause, double pauseTime) {
-        this(dateTimeStamp, GarbageCollectionTypes.Young, gcCause, pauseTime);
+        this(dateTimeStamp, GarbageCollectionTypes.YOUNG, gcCause, pauseTime);
     }
 
     public void toSpaceExhausted() {

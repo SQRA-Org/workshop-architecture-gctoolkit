@@ -9,7 +9,7 @@ import com.microsoft.gctoolkit.time.DateTimeStamp;
 public class ConcurrentReset extends CMSConcurrentEvent {
 
     public ConcurrentReset(DateTimeStamp timeStamp, double duration, double cpuTime, double wallClockTime) {
-        super(timeStamp, GarbageCollectionTypes.Concurrent_Reset, GCCause.UNKNOWN_GCCAUSE, duration, cpuTime, wallClockTime);
+        super(timeStamp, GarbageCollectionTypes.CONCURRENT_RESET, GCCause.UNKNOWN_GCCAUSE, duration, cpuTime, wallClockTime);
     }
 
 }

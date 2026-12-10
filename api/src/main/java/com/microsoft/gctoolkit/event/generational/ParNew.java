@@ -14,7 +14,7 @@ public class ParNew extends GenerationalGCPauseEvent {
     private int dutyCycle = -1;
 
     public ParNew(DateTimeStamp dateTimeStamp, GCCause gcCause, double pauseTime) {
-        this(dateTimeStamp, GarbageCollectionTypes.ParNew, gcCause, pauseTime);
+        this(dateTimeStamp, GarbageCollectionTypes.PAR_NEW, gcCause, pauseTime);
     }
 
     public ParNew(DateTimeStamp dateTimeStamp, GarbageCollectionTypes gcCollectionType, GCCause gcCause, double pauseTime) {

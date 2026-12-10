@@ -15,7 +15,7 @@ public class G1FullGC extends G1RealPause {
     private final Map<String, Double> internalPhaseTimes = new ConcurrentHashMap<>();
 
     public G1FullGC(DateTimeStamp timeStamp, GCCause cause, double pauseTime) {
-        this(timeStamp, GarbageCollectionTypes.Full, cause, pauseTime);
+        this(timeStamp, GarbageCollectionTypes.FULL, cause, pauseTime);
     }
 
     public G1FullGC(DateTimeStamp timeStamp, GarbageCollectionTypes type, GCCause cause, double pauseTime) {

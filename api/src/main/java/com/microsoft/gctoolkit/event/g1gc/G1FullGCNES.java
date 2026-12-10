@@ -11,7 +11,7 @@ import com.microsoft.gctoolkit.time.DateTimeStamp;
  */
 public class G1FullGCNES extends G1FullGC {
     public G1FullGCNES(DateTimeStamp timeStamp, GCCause cause, double pauseTime) {
-        this(timeStamp, GarbageCollectionTypes.Full, cause, pauseTime);
+        this(timeStamp, GarbageCollectionTypes.FULL, cause, pauseTime);
     }
 
     public G1FullGCNES(DateTimeStamp timeStamp, GarbageCollectionTypes type, GCCause cause, double pauseTime) {

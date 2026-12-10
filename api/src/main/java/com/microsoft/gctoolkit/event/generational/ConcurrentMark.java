@@ -19,7 +19,7 @@ public class ConcurrentMark extends CMSConcurrentEvent {
      * @param wallClockTime duration real time (hints at level of parallelize)
      */
     public ConcurrentMark(DateTimeStamp timeStamp, double duration, double cpuTime, double wallClockTime) {
-        super(timeStamp, GarbageCollectionTypes.ConcurrentMark, GCCause.UNKNOWN_GCCAUSE, duration, cpuTime, wallClockTime);
+        super(timeStamp, GarbageCollectionTypes.CONCURRENT_MARK, GCCause.UNKNOWN_GCCAUSE, duration, cpuTime, wallClockTime);
     }
 
 }

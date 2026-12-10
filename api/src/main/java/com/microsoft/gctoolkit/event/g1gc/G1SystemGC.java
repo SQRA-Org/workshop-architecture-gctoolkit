@@ -9,6 +9,6 @@ import com.microsoft.gctoolkit.time.DateTimeStamp;
 public class G1SystemGC extends G1FullGC {
 
     public G1SystemGC(DateTimeStamp timeStamp, double pauseTime) {
-        super(timeStamp, GarbageCollectionTypes.SystemGC, GCCause.JAVA_LANG_SYSTEM, pauseTime);
+        super(timeStamp, GarbageCollectionTypes.SYSTEM_GC, GCCause.JAVA_LANG_SYSTEM, pauseTime);
     }
 }

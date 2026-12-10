@@ -10,7 +10,7 @@ import com.microsoft.gctoolkit.time.DateTimeStamp;
 public class G1Mixed extends G1Young {
 
     public G1Mixed(DateTimeStamp dateTimeStamp, GCCause gcCause, double pauseTime) {
-        super(dateTimeStamp, GarbageCollectionTypes.Mixed, gcCause, pauseTime);
+        super(dateTimeStamp, GarbageCollectionTypes.MIXED, gcCause, pauseTime);
     }
 
 }

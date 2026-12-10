@@ -13,6 +13,6 @@ public class PSYoungGen extends GenerationalGCPauseEvent {
     }
 
     public PSYoungGen(DateTimeStamp timeStamp, GCCause cause, double duration) {
-        super(timeStamp, GarbageCollectionTypes.PSYoungGen, cause, duration);
+        super(timeStamp, GarbageCollectionTypes.PS_YOUNG_GEN, cause, duration);
     }
 }

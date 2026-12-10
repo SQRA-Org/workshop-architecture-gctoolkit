@@ -22,7 +22,7 @@ public class AbortablePreClean extends CMSConcurrentEvent {
      * @param abortDueToTime was this phase aborted due to time
      */
     public AbortablePreClean(DateTimeStamp timeStamp, double duration, double cpuTime, double wallClockTime, boolean abortDueToTime) {
-        super(timeStamp, GarbageCollectionTypes.Abortable_Preclean, GCCause.UNKNOWN_GCCAUSE, duration, cpuTime, wallClockTime);
+        super(timeStamp, GarbageCollectionTypes.ABORTABLE_PRECLEAN, GCCause.UNKNOWN_GCCAUSE, duration, cpuTime, wallClockTime);
         this.abortedDueToTime = abortDueToTime;
     }
 

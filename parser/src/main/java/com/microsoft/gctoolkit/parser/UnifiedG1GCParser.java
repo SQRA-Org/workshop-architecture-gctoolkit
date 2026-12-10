@@ -371,7 +371,7 @@ public class UnifiedG1GCParser extends UnifiedGCLogParser implements UnifiedG1GC
                     break;
                 case "Concurrent End":
                 case "Concurrent Start":
-                    gcType = GarbageCollectionTypes.Initial_Mark;
+                    gcType = GarbageCollectionTypes.INITIAL_MARK_PAUSE;
                     break;
             }
         }
@@ -518,21 +518,21 @@ public class UnifiedG1GCParser extends UnifiedGCLogParser implements UnifiedG1GC
         forwardReference.setDuration(trace.getDurationInSeconds());
 
         // Handling -Xlog:gc logs (#372)
-    	// If the GC log was generated using -Xlog:gc instead of -Xlog:gc*, there won't be a CPU breakout
+        // If the GC log was generated using -Xlog:gc instead of -Xlog:gc*, there won't be a CPU breakout
         // line that will publish the event.  (cpuBreakout() above)
 
         // If we haven't spotted a CPU decorator in the diarizer, we should be able to publish this line 
         // after filling in the missing info.
-    	if (forwardReference.getGcType() == null && !diary.isPrintCPUTimes()) {
-    		forwardReference.setGcType(GarbageCollectionTypes.Young);
-    		forwardReference.setGCCause(trace.gcCause(-2));
-    		forwardReference.setStartTime(getClock());
+        if (forwardReference.getGcType() == null && !diary.isPrintCPUTimes()) {
+                forwardReference.setGcType(GarbageCollectionTypes.YOUNG);
+                forwardReference.setGCCause(trace.gcCause(-2));
+                forwardReference.setStartTime(getClock());
             try {
                 publishPauseEvent(forwardReference.buildEvent());
             } catch (MalformedEvent malformedEvent) {
                 LOGGER.warning(malformedEvent.getMessage());
             }
-    	}
+        }
     }
 
     /**
@@ -564,7 +564,7 @@ public class UnifiedG1GCParser extends UnifiedGCLogParser implements UnifiedG1GC
 
     private void concurrentCycleStart(GCLogTrace trace, String line) {
         forwardReference.setConcurrentCycleStartTime(getClock());
-        forwardReference.setGcType(GarbageCollectionTypes.Concurrent_Cycle);
+        forwardReference.setGcType(GarbageCollectionTypes.CONCURRENT_CYCLE);
     }
 
     private void concurrentCycleEnd(GCLogTrace trace, String line) {
@@ -574,7 +574,7 @@ public class UnifiedG1GCParser extends UnifiedGCLogParser implements UnifiedG1GC
     //todo: ????? this is a different type of concurrent cycle
     private void concurrentUndoCycleStart(GCLogTrace trace, String line) {
         forwardReference.setConcurrentCycleStartTime(getClock());
-        forwardReference.setGcType(GarbageCollectionTypes.G1GCConcurrentUndoCycle);
+        forwardReference.setGcType(GarbageCollectionTypes.G1GC_CONCURRENT_UNDO_CYCLE);
     }
 
     //todo: need support for JDK 17 undo concurrent cycle event.. started here, commented out for a future PR.
@@ -632,12 +632,12 @@ public class UnifiedG1GCParser extends UnifiedGCLogParser implements UnifiedG1GC
     }
 
     private void remarkStart(GCLogTrace trace, String line) {
-        forwardReference.pausePhaseDuringConcurrentCycle(GarbageCollectionTypes.G1GCRemark);
+        forwardReference.pausePhaseDuringConcurrentCycle(GarbageCollectionTypes.G1GC_REMARK);
         forwardReference.pausePhaseDuringConcurrentCycleStart(getClock());
     }
 
     private void cleanupStart(GCLogTrace trace, String line) {
-        forwardReference.pausePhaseDuringConcurrentCycle(GarbageCollectionTypes.G1GCCleanup);
+        forwardReference.pausePhaseDuringConcurrentCycle(GarbageCollectionTypes.G1GC_CLEANUP);
         forwardReference.pausePhaseDuringConcurrentCycleStart(getClock());
     }
 
@@ -720,7 +720,7 @@ public class UnifiedG1GCParser extends UnifiedGCLogParser implements UnifiedG1GC
     private void publishConcurrentEvent(G1GCConcurrentEvent event) {
         if ( event == null) return;
 
-        if ( forwardReference.getGcType() != GarbageCollectionTypes.G1GCConcurrentUndoCycle) {
+        if ( forwardReference.getGcType() != GarbageCollectionTypes.G1GC_CONCURRENT_UNDO_CYCLE) {
             publish(event);
             concurrentPhaseActive = false;
             eventQueue.stream().forEach(this::publish);

@@ -14,7 +14,7 @@ public class G1Remark extends G1RealPause {
     private double unloadingTime = 0.0d;
 
     public G1Remark(DateTimeStamp timeStamp, double referenceProcessingTimes, double duration) {
-        super(timeStamp, GarbageCollectionTypes.G1GCRemark, GCCause.UNKNOWN_GCCAUSE, duration);
+        super(timeStamp, GarbageCollectionTypes.G1GC_REMARK, GCCause.UNKNOWN_GCCAUSE, duration);
         this.referenceProcessingTime = referenceProcessingTimes;
     }
 

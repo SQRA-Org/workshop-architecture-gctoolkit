@@ -9,6 +9,6 @@ import com.microsoft.gctoolkit.time.DateTimeStamp;
 public class DefNew extends GenerationalGCPauseEvent {
 
     public DefNew(DateTimeStamp timeStamp, GCCause cause, double duration) {
-        super(timeStamp, GarbageCollectionTypes.DefNew, cause, duration);
+        super(timeStamp, GarbageCollectionTypes.DEF_NEW, cause, duration);
     }
 }

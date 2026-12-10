@@ -10,7 +10,7 @@ import com.microsoft.gctoolkit.time.DateTimeStamp;
 public class G1YoungInitialMark extends G1Young {
 
     public G1YoungInitialMark(DateTimeStamp dateTimeStamp, GCCause gcCause, double pauseTime) {
-        super(dateTimeStamp, GarbageCollectionTypes.G1GCYoungInitialMark, gcCause, pauseTime);
+        super(dateTimeStamp, GarbageCollectionTypes.G1GC_YOUNG_INITIAL_MARK, gcCause, pauseTime);
     }
 
 }
