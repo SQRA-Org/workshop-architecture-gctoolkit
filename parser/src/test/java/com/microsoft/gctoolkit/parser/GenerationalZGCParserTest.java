@@ -618,19 +618,19 @@ public class GenerationalZGCParserTest extends ParserTest {
 
         ZGCYoungCollection majorYoung = (ZGCYoungCollection) events.get(0);
         assertEquals(3L, majorYoung.getGcId());
-        assertEquals(GarbageCollectionTypes.ZGCMajorYoung, majorYoung.getGarbageCollectionType());
+        assertEquals(GarbageCollectionTypes.ZGC_MAJOR_YOUNG, majorYoung.getGarbageCollectionType());
 
         ZGCYoungCollection minorYoungA = (ZGCYoungCollection) events.get(1);
         assertEquals(4L, minorYoungA.getGcId());
-        assertEquals(GarbageCollectionTypes.ZGCMinorYoung, minorYoungA.getGarbageCollectionType());
+        assertEquals(GarbageCollectionTypes.ZGC_MINOR_YOUNG, minorYoungA.getGarbageCollectionType());
 
         ZGCYoungCollection minorYoungB = (ZGCYoungCollection) events.get(2);
         assertEquals(5L, minorYoungB.getGcId());
-        assertEquals(GarbageCollectionTypes.ZGCMinorYoung, minorYoungB.getGarbageCollectionType());
+        assertEquals(GarbageCollectionTypes.ZGC_MINOR_YOUNG, minorYoungB.getGarbageCollectionType());
 
         ZGCOldCollection majorOld = (ZGCOldCollection) events.get(3);
         assertEquals(3L, majorOld.getGcId());
-        assertEquals(GarbageCollectionTypes.ZGCMajorOld, majorOld.getGarbageCollectionType());
+        assertEquals(GarbageCollectionTypes.ZGC_MAJOR_OLD, majorOld.getGarbageCollectionType());
 
     }
 

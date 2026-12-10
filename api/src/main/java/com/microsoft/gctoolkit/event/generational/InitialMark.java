@@ -10,7 +10,7 @@ import com.microsoft.gctoolkit.time.DateTimeStamp;
 public class InitialMark extends CMSPauseEvent {
 
     public InitialMark(DateTimeStamp timeStamp, GCCause cause, double duration) {
-        super(timeStamp, GarbageCollectionTypes.InitialMark, cause, duration);
+        super(timeStamp, GarbageCollectionTypes.INITIAL_MARK, cause, duration);
     }
 
     public InitialMark(DateTimeStamp timeStamp, double duration) {

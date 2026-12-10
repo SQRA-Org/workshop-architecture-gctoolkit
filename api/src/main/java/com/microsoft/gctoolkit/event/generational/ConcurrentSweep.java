@@ -9,7 +9,7 @@ import com.microsoft.gctoolkit.time.DateTimeStamp;
 public class ConcurrentSweep extends CMSConcurrentEvent {
 
     public ConcurrentSweep(DateTimeStamp timeStamp, double duration, double cpuTime, double wallClockTime) {
-        super(timeStamp, GarbageCollectionTypes.Concurrent_Sweep, GCCause.UNKNOWN_GCCAUSE, duration, cpuTime, wallClockTime);
+        super(timeStamp, GarbageCollectionTypes.CONCURRENT_SWEEP, GCCause.UNKNOWN_GCCAUSE, duration, cpuTime, wallClockTime);
     }
 
 }

@@ -17,7 +17,7 @@ public class ConcurrentCreateLiveData extends G1GCConcurrentEvent {
      * @param duration duration of the event
      */
     public ConcurrentCreateLiveData(DateTimeStamp timeStamp, double duration) {
-        super(timeStamp, GarbageCollectionTypes.ConcurrentCreateLiveData, GCCause.UNKNOWN_GCCAUSE, duration);
+        super(timeStamp, GarbageCollectionTypes.CONCURRENT_CREATE_LIVE_DATA, GCCause.UNKNOWN_GCCAUSE, duration);
     }
 
     /**
@@ -26,7 +26,7 @@ public class ConcurrentCreateLiveData extends G1GCConcurrentEvent {
      * @param duration duration of the event
      */
     public ConcurrentCreateLiveData(DateTimeStamp timeStamp, GCCause cause, double duration) {
-        super(timeStamp, GarbageCollectionTypes.ConcurrentCreateLiveData, cause, duration);
+        super(timeStamp, GarbageCollectionTypes.CONCURRENT_CREATE_LIVE_DATA, cause, duration);
     }
 
 

@@ -22,7 +22,7 @@ public class G1ConcurrentStringDeduplication extends G1GCConcurrentEvent {
     }
 
     public G1ConcurrentStringDeduplication(DateTimeStamp timeStamp, GCCause cause, double startingStringVolume, double endingStringVolume, double reduction, double percentReduction, double duration) {
-        super(timeStamp, GarbageCollectionTypes.ConcurrentStringDeduplication, cause, duration);
+        super(timeStamp, GarbageCollectionTypes.CONCURRENT_STRING_DEDUPLICATION, cause, duration);
         this.startingStringVolume = startingStringVolume;
         this.endingStringVolume = endingStringVolume;
         this.reduction = reduction;

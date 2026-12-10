@@ -39,7 +39,7 @@ public abstract class GCEvent extends JVMEvent {
      * @param duration of event
      */
     protected GCEvent(DateTimeStamp timeStamp, double duration) {
-        this(timeStamp, GarbageCollectionTypes.Unknown, GCCause.UNKNOWN_GCCAUSE, duration);
+        this(timeStamp, GarbageCollectionTypes.UNKNOWN, GCCause.UNKNOWN_GCCAUSE, duration);
     }
 
     /**
@@ -49,7 +49,7 @@ public abstract class GCEvent extends JVMEvent {
      * @param duration of event
      */
     protected GCEvent(DateTimeStamp timeStamp, GCCause cause, double duration) {
-        this(timeStamp, GarbageCollectionTypes.Unknown, cause, duration);
+        this(timeStamp, GarbageCollectionTypes.UNKNOWN, cause, duration);
     }
 
     /**

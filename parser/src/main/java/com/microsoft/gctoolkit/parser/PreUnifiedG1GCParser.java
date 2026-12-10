@@ -287,7 +287,7 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
     //112.230: [Full GC (System.gc()) 112.327: [G1Ergonomics (Heap Sizing) attempt heap shrinking, reason: capacity higher than max desired capacity after Full GC, capacity: 128974848 bytes, occupancy: 29902320 bytes, max desired capacity: 99674399 bytes (70.00 %)]
     void g1FullAdaptiveSizing(GCLogTrace trace, String line) {
         timeStampForwardReference = getClock();
-        collectionTypeForwardReference = GarbageCollectionTypes.Full;
+        collectionTypeForwardReference = GarbageCollectionTypes.FULL;
     }
 
     /**
@@ -298,9 +298,9 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
         timeStampForwardReference = getClock();
         gcCauseForwardReference = trace.gcCause();
         if ("(young)".equals(trace.getGroup(7)))
-            collectionTypeForwardReference = GarbageCollectionTypes.Young;
+            collectionTypeForwardReference = GarbageCollectionTypes.YOUNG;
         else
-            collectionTypeForwardReference = GarbageCollectionTypes.Mixed;
+            collectionTypeForwardReference = GarbageCollectionTypes.MIXED;
     }
 
     private void stringDedupFixup(GCLogTrace trace, String line) {
@@ -373,8 +373,8 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
 
         if (trace.contains(7, "young")) {
             if (initialMark)
-            	// jlittle-ptc: Cause was misaligned, originally pointed to group 3, but seems to be consistently in group 6.
-            	// which is default for trace.gcCause(), and would match with other off-by-3 issues I've found.
+                // jlittle-ptc: Cause was misaligned, originally pointed to group 3, but seems to be consistently in group 6.
+                // which is default for trace.gcCause(), and would match with other off-by-3 issues I've found.
                 forwardReference = new G1YoungInitialMark(trace.getDateTimeStamp(), trace.gcCause(), trace.getDoubleGroup(trace.groupCount()));
             else
                 forwardReference = new G1Young(trace.getDateTimeStamp(), trace.gcCause(), trace.getDoubleGroup(trace.groupCount()));
@@ -393,18 +393,18 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
     //1566.108: [GC pause (mixed) 7521K->5701K(13M), 0.0030090 secs]
     //549.243: [GC pause (young) (initial-mark) 9521K->7824K(13M), 0.0021590 secs]
     //0.867: [GC pause (G1 Evacuation Pause) (young) 52816K->9563K(1024M), 0.0225122 secs]
-	//1834339.155: [GC pause (G1 Evacuation Pause) (mixed) 309M->141M(1111M), 0.0188779 secs]
+        //1834339.155: [GC pause (G1 Evacuation Pause) (mixed) 309M->141M(1111M), 0.0188779 secs]
     private void processYoung(GCLogTrace trace, String line) {
-    	// #433 - All offsets in method incremented by 3 as they weren't matching the correct groups.
+        // #433 - All offsets in method incremented by 3 as they weren't matching the correct groups.
         MemoryPoolSummary summary = trace.getOccupancyBeforeAfterWithMemoryPoolSizeSummary(12);
         if ("young".equals(trace.getGroup(7))) {
             G1Young collection = null;
             if (trace.getGroup(9) == null)
                 collection = new G1Young(getClock(), trace.gcCause(), trace.getPauseTime());
             else {
-            	// Sample lines not currently parsed:
-            	//1.488: [GC pause (Metadata GC Threshold) (young) (initial-mark) 31558K->14662K(1024M), 0.0073758 secs]
-            	//2439412.011: [GC pause (G1 Humongous Allocation) (young) (initial-mark) 616M->187M(1131M), 0.0484678 secs]
+                // Sample lines not currently parsed:
+                //1.488: [GC pause (Metadata GC Threshold) (young) (initial-mark) 31558K->14662K(1024M), 0.0073758 secs]
+                //2439412.011: [GC pause (G1 Humongous Allocation) (young) (initial-mark) 616M->187M(1131M), 0.0484678 secs]
                 trace.notYetImplemented();
                 return;
             }
@@ -432,25 +432,25 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
     private void processNoDetailsMemorySummary(GCLogTrace trace, String line) {
         MemoryPoolSummary summary = trace.getOccupancyBeforeAfterWithMemoryPoolSizeSummary(1);
 
-        if (collectionTypeForwardReference == GarbageCollectionTypes.Young) {
+        if (collectionTypeForwardReference == GarbageCollectionTypes.YOUNG) {
             forwardReference = new G1Young(timeStampForwardReference, gcCauseForwardReference, trace.getPauseTime());
             forwardReference.addMemorySummary(summary);
             publish(forwardReference);
-        } else if (collectionTypeForwardReference == GarbageCollectionTypes.Mixed) {
+        } else if (collectionTypeForwardReference == GarbageCollectionTypes.MIXED) {
             forwardReference = new G1Mixed(timeStampForwardReference, gcCauseForwardReference, trace.getPauseTime());
             forwardReference.addMemorySummary(summary);
             publish(forwardReference);
-        } else if (collectionTypeForwardReference == GarbageCollectionTypes.G1GCYoungInitialMark) {
+        } else if (collectionTypeForwardReference == GarbageCollectionTypes.G1GC_YOUNG_INITIAL_MARK) {
             forwardReference = new G1YoungInitialMark(timeStampForwardReference, gcCauseForwardReference, trace.getPauseTime());
             forwardReference.addMemorySummary(summary);
             publish(forwardReference);
-        } else if (collectionTypeForwardReference == GarbageCollectionTypes.Full) {
+        } else if (collectionTypeForwardReference == GarbageCollectionTypes.FULL) {
             forwardReference = new G1FullGCNES(timeStampForwardReference, gcCauseForwardReference, trace.getPauseTime());
             if (!hasPrintGCDetails()) {
                 forwardReference.addMemorySummary(summary);
                 publish(forwardReference);
             }
-        } else if (collectionTypeForwardReference == GarbageCollectionTypes.G1GCCleanup) {
+        } else if (collectionTypeForwardReference == GarbageCollectionTypes.G1GC_CLEANUP) {
             G1Cleanup cleanup = new G1Cleanup(timeStampForwardReference, trace.getDuration());
             cleanup.addMemorySummary(summary);
             publish(cleanup);
@@ -531,9 +531,9 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
     private void g1FullInterruptsConcurrentCycle(GCLogTrace trace, String line) {
         // forward reference the Full GC (System.gc())
         if (trace.gcCause() == GCCause.JAVA_LANG_SYSTEM)
-            collectionTypeForwardReference = GarbageCollectionTypes.SystemGC;
+            collectionTypeForwardReference = GarbageCollectionTypes.SYSTEM_GC;
         else
-            collectionTypeForwardReference = GarbageCollectionTypes.Full;
+            collectionTypeForwardReference = GarbageCollectionTypes.FULL;
         timeStampForwardReference = getClock();
         gcCauseForwardReference = trace.gcCause();
 
@@ -550,18 +550,18 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
 
     private boolean setGarbageCollectionTypeForwardReference(String gcType) {
         if ("root-region-scan".equals(gcType)) {
-            concurrentCollectionTypeForwardReference = GarbageCollectionTypes.ConcurrentRootRegionScan;
+            concurrentCollectionTypeForwardReference = GarbageCollectionTypes.CONCURRENT_ROOT_REGION_SCAN;
         } else if ("mark".equals(gcType)) {
-            concurrentCollectionTypeForwardReference = GarbageCollectionTypes.G1GCConcurrentMark;
+            concurrentCollectionTypeForwardReference = GarbageCollectionTypes.G1GC_CONCURRENT_MARK;
         } else if ("cleanup".equals(gcType)) {
-            concurrentCollectionTypeForwardReference = GarbageCollectionTypes.G1GCCleanup;
+            concurrentCollectionTypeForwardReference = GarbageCollectionTypes.G1GC_CLEANUP;
         } else
             concurrentCollectionTypeForwardReference = null;
         return concurrentCollectionTypeForwardReference != null;
     }
 
     private void g1FullWithConcurrentPhaseStart(GCLogTrace trace, String line) {
-        collectionTypeForwardReference = GarbageCollectionTypes.Full;
+        collectionTypeForwardReference = GarbageCollectionTypes.FULL;
         timeStampForwardReference = getClock();
         gcCauseForwardReference = trace.gcCause();
         concurrentPhaseStartTimeStamp = trace.getDateTimeStamp(2);
@@ -570,7 +570,7 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
     }
 
     private void g1FullWithConcurrentPhaseCorrupted(GCLogTrace trace, String line) {
-        collectionTypeForwardReference = GarbageCollectionTypes.Full;
+        collectionTypeForwardReference = GarbageCollectionTypes.FULL;
         timeStampForwardReference = trace.getDateTimeStamp(1);
         gcCauseForwardReference = trace.gcCause(2);
         concurrentPhaseStartTimeStamp = timeStampForwardReference;
@@ -579,7 +579,7 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
     }
 
     private void g1FullWIthConcurrentPhaseInterleaved(GCLogTrace trace, String line) {
-        collectionTypeForwardReference = GarbageCollectionTypes.Full;
+        collectionTypeForwardReference = GarbageCollectionTypes.FULL;
         timeStampForwardReference = getClock();
         gcCauseForwardReference = trace.gcCause(1);
         concurrentPhaseStartTimeStamp = timeStampForwardReference;
@@ -591,7 +591,7 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
         if (!setGarbageCollectionTypeForwardReference(trace.getGroup(4)))
             trace.notYetImplemented();
         timeStampForwardReference = trace.getDateTimeStamp(1);
-        collectionTypeForwardReference = GarbageCollectionTypes.Full;
+        collectionTypeForwardReference = GarbageCollectionTypes.FULL;
         gcCauseForwardReference = trace.gcCause(0, 1);
     }
 
@@ -600,14 +600,14 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
             trace.notYetImplemented();
 
         timeStampForwardReference = new DateTimeStamp(trace.getGroup(2), trace.getDoubleGroup(3));
-        collectionTypeForwardReference = GarbageCollectionTypes.Full;
+        collectionTypeForwardReference = GarbageCollectionTypes.FULL;
         gcCauseForwardReference = trace.gcCause(0, 1);
     }
 
     private void fullGCFragment(GCLogTrace trace, String line) {
         timeStampForwardReference = trace.getDateTimeStamp();
         gcCauseForwardReference = trace.gcCause();
-        collectionTypeForwardReference = GarbageCollectionTypes.Full;
+        collectionTypeForwardReference = GarbageCollectionTypes.FULL;
     }
 
     private void concurrentStartV3(GCLogTrace trace, String line) {
@@ -639,7 +639,7 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
         if (!setGarbageCollectionTypeForwardReference(trace.getGroup(6)))
             trace.notYetImplemented();
 
-        collectionTypeForwardReference = GarbageCollectionTypes.Full;
+        collectionTypeForwardReference = GarbageCollectionTypes.FULL;
         gcCauseForwardReference = trace.gcCause(1);
         timeStampForwardReference = new DateTimeStamp(trace.getDateStamp(), trace.getDoubleGroup(2));
     }
@@ -649,7 +649,7 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
         if (!setGarbageCollectionTypeForwardReference(trace.getGroup(8)))
             trace.notYetImplemented();
 
-        collectionTypeForwardReference = GarbageCollectionTypes.Full;
+        collectionTypeForwardReference = GarbageCollectionTypes.FULL;
         gcCauseForwardReference = trace.gcCause(1);
         timeStampForwardReference = trace.getDateTimeStamp();
     }
@@ -659,7 +659,7 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
         if (!setGarbageCollectionTypeForwardReference(trace.getGroup(8)))
             trace.notYetImplemented();
 
-        collectionTypeForwardReference = GarbageCollectionTypes.Full;
+        collectionTypeForwardReference = GarbageCollectionTypes.FULL;
         gcCauseForwardReference = trace.gcCause(1);
         timeStampForwardReference = trace.getDateTimeStamp();
     }
@@ -670,7 +670,7 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
         if (concurrentCollectionTypeForwardReference == null)
             trace.notYetImplemented();
 
-        collectionTypeForwardReference = GarbageCollectionTypes.Full;
+        collectionTypeForwardReference = GarbageCollectionTypes.FULL;
         gcCauseForwardReference = trace.gcCause(4);
         timeStampForwardReference = concurrentPhaseStartTimeStamp;
     }
@@ -681,7 +681,7 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
         if (concurrentCollectionTypeForwardReference == null)
             trace.notYetImplemented();
 
-        collectionTypeForwardReference = GarbageCollectionTypes.Full;
+        collectionTypeForwardReference = GarbageCollectionTypes.FULL;
         gcCauseForwardReference = trace.gcCause(4);
         timeStampForwardReference = concurrentPhaseStartTimeStamp;
     }
@@ -691,7 +691,7 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
         if (!setGarbageCollectionTypeForwardReference(trace.getGroup(6)))
             trace.notYetImplemented();
 
-        collectionTypeForwardReference = GarbageCollectionTypes.Full;
+        collectionTypeForwardReference = GarbageCollectionTypes.FULL;
         gcCauseForwardReference = trace.gcCause(2);
         timeStampForwardReference = concurrentPhaseStartTimeStamp;
     }
@@ -730,9 +730,9 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
         gcCauseForwardReference = trace.gcCause(3, 0);
         timeStampForwardReference = getClock();
         if ("young".equals(trace.getGroup(4)))
-            collectionTypeForwardReference = GarbageCollectionTypes.Young;
+            collectionTypeForwardReference = GarbageCollectionTypes.YOUNG;
         else if ("mixed".equals(trace.getGroup(4)))
-            collectionTypeForwardReference = GarbageCollectionTypes.Mixed;
+            collectionTypeForwardReference = GarbageCollectionTypes.MIXED;
         else
             trace.notYetImplemented();
     }
@@ -764,16 +764,16 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
     private void fullGCWithConcurrentPhase(GCLogTrace trace, String line) {
         timeStampForwardReference = getClock();
         gcCauseForwardReference = trace.gcCause();
-        collectionTypeForwardReference = GarbageCollectionTypes.Full;
+        collectionTypeForwardReference = GarbageCollectionTypes.FULL;
         concurrentPhaseStartTimeStamp = trace.getDateTimeStamp(2);
     }
 
     private void g1YoungSplitEnd(GCLogTrace trace, String line) {
-        if (collectionTypeForwardReference == GarbageCollectionTypes.Young) {
+        if (collectionTypeForwardReference == GarbageCollectionTypes.YOUNG) {
             forwardReference = new G1Young(timeStampForwardReference, gcCauseForwardReference, trace.getPauseTime());
-        } else if (collectionTypeForwardReference == GarbageCollectionTypes.Mixed) {
+        } else if (collectionTypeForwardReference == GarbageCollectionTypes.MIXED) {
             forwardReference = new G1Mixed(timeStampForwardReference, gcCauseForwardReference, trace.getPauseTime());
-        } else if (collectionTypeForwardReference == GarbageCollectionTypes.G1GCYoungInitialMark) {
+        } else if (collectionTypeForwardReference == GarbageCollectionTypes.G1GC_YOUNG_INITIAL_MARK) {
             forwardReference = new G1YoungInitialMark(timeStampForwardReference, gcCauseForwardReference, trace.getDoubleGroup(trace.groupCount()));
         } else {
             LOGGER.log(Level.WARNING, trace.toString());
@@ -793,9 +793,9 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
         timeStampForwardReference = getClock();
         gcCauseForwardReference = trace.gcCause();
         if ("young".equals(trace.getGroup(7)))
-            collectionTypeForwardReference = GarbageCollectionTypes.G1GCYoungInitialMark;
+            collectionTypeForwardReference = GarbageCollectionTypes.G1GC_YOUNG_INITIAL_MARK;
         else if (trace.contains(7, "mixed"))
-            collectionTypeForwardReference = GarbageCollectionTypes.G1GCMixedInitialMark;
+            collectionTypeForwardReference = GarbageCollectionTypes.G1GC_MIXED_INITIAL_MARK;
         else
             trace.notYetImplemented();
     }
@@ -804,15 +804,15 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
     //todo: this corrects a corrupted Full GC (System.gc()) record but it also can be found with other
     //record interruptions
     private void freeFloatingOccupancySummary(GCLogTrace trace, String line) {
-        if (collectionTypeForwardReference == GarbageCollectionTypes.Full) {
+        if (collectionTypeForwardReference == GarbageCollectionTypes.FULL) {
             forwardReference = new G1FullGCNES(timeStampForwardReference, gcCauseForwardReference, trace.getPauseTime());
             publish(forwardReference);
-            collectionTypeForwardReference = GarbageCollectionTypes.Unknown;
+            collectionTypeForwardReference = GarbageCollectionTypes.UNKNOWN;
             timeStampForwardReference = null;
             gcCauseForwardReference = GCCause.UNKNOWN_GCCAUSE;
-        } else if (collectionTypeForwardReference == GarbageCollectionTypes.SystemGC) {
+        } else if (collectionTypeForwardReference == GarbageCollectionTypes.SYSTEM_GC) {
             forwardReference = new G1SystemGC(timeStampForwardReference, trace.getPauseTime());
-            collectionTypeForwardReference = GarbageCollectionTypes.Unknown;
+            collectionTypeForwardReference = GarbageCollectionTypes.UNKNOWN;
             timeStampForwardReference = null;
             gcCauseForwardReference = GCCause.UNKNOWN_GCCAUSE;
         } else
@@ -872,7 +872,7 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
 
     private void splitCleanup(GCLogTrace trace, String line) {
         timeStampForwardReference = getClock();
-        collectionTypeForwardReference = GarbageCollectionTypes.G1GCCleanup;
+        collectionTypeForwardReference = GarbageCollectionTypes.G1GC_CLEANUP;
     }
 
     //511.628: [GC concurrent-mark-abort]
@@ -963,11 +963,11 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
     }
 
     private void freeFloatingReferenceRecords(GCLogTrace trace, String line) {
-        if (collectionTypeForwardReference == GarbageCollectionTypes.Young) {
+        if (collectionTypeForwardReference == GarbageCollectionTypes.YOUNG) {
             forwardReference = new G1Young(timeStampForwardReference, gcCauseForwardReference, trace.getPauseTime());
-        } else if (collectionTypeForwardReference == GarbageCollectionTypes.Mixed) {
+        } else if (collectionTypeForwardReference == GarbageCollectionTypes.MIXED) {
             forwardReference = new G1Mixed(timeStampForwardReference, gcCauseForwardReference, trace.getPauseTime());
-        } else if (collectionTypeForwardReference == GarbageCollectionTypes.G1GCYoungInitialMark) {
+        } else if (collectionTypeForwardReference == GarbageCollectionTypes.G1GC_YOUNG_INITIAL_MARK) {
             forwardReference = new G1YoungInitialMark(timeStampForwardReference, gcCauseForwardReference, trace.getPauseTime());
         }
         forwardReference.add(extractPrintReferenceGC(line));
@@ -997,9 +997,9 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
         timeStampForwardReference = trace.getDateTimeStamp();
         gcCauseForwardReference = trace.gcCause();
         if ("young".equals(trace.getGroup(4)))
-            collectionTypeForwardReference = GarbageCollectionTypes.Young;
+            collectionTypeForwardReference = GarbageCollectionTypes.YOUNG;
         else if ("mixed".equals(trace.getGroup(4)))
-            collectionTypeForwardReference = GarbageCollectionTypes.Mixed;
+            collectionTypeForwardReference = GarbageCollectionTypes.MIXED;
         else
             trace.notYetImplemented();
         referenceGCForwardReferenceSummary = extractPrintReferenceGC(line);
@@ -1016,14 +1016,14 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
         } else
             trace.notYetImplemented();
 
-        collectionTypeForwardReference = GarbageCollectionTypes.Full;
+        collectionTypeForwardReference = GarbageCollectionTypes.FULL;
         gcCauseForwardReference = trace.gcCause();
         timeStampForwardReference = trace.getDateTimeStamp();
         referenceGCForwardReferenceSummary = extractPrintReferenceGC(line);
     }
 
     private void g1FullMemorySplitByConcurrent(GCLogTrace trace, String line) {
-        if (collectionTypeForwardReference == GarbageCollectionTypes.Full) {
+        if (collectionTypeForwardReference == GarbageCollectionTypes.FULL) {
             G1FullGCNES full = new G1FullGCNES(timeStampForwardReference, gcCauseForwardReference, trace.getPauseTime());
             full.addMemorySummary(trace.getOccupancyBeforeAfterWithMemoryPoolSizeSummary(1));
             publish(full);
@@ -1040,9 +1040,9 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
         timeStampForwardReference = getClock();
         gcCauseForwardReference = trace.gcCause(3, 0);
         if ("young".equals(trace.getGroup(4)))
-            collectionTypeForwardReference = GarbageCollectionTypes.Young;
+            collectionTypeForwardReference = GarbageCollectionTypes.YOUNG;
         else if ("mixed".equals(trace.getGroup(4)))
-            collectionTypeForwardReference = GarbageCollectionTypes.Mixed;
+            collectionTypeForwardReference = GarbageCollectionTypes.MIXED;
         else
             trace.notYetImplemented();
     }
@@ -1051,9 +1051,9 @@ public class PreUnifiedG1GCParser extends PreUnifiedGCLogParser implements G1GCP
         timeStampForwardReference = getClock();
         gcCauseForwardReference = trace.gcCause(3, 0);
         if ("young".equals(trace.getGroup(4)))
-            collectionTypeForwardReference = GarbageCollectionTypes.G1GCYoungInitialMark;
+            collectionTypeForwardReference = GarbageCollectionTypes.G1GC_YOUNG_INITIAL_MARK;
         else if ("mixed".equals(trace.getGroup(4)))
-            collectionTypeForwardReference = GarbageCollectionTypes.G1GCYoungInitialMark;
+            collectionTypeForwardReference = GarbageCollectionTypes.G1GC_YOUNG_INITIAL_MARK;
         else
             trace.notYetImplemented();
     }

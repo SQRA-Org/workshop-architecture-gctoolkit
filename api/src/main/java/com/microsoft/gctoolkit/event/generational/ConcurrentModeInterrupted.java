@@ -13,6 +13,6 @@ public class ConcurrentModeInterrupted extends FullGC implements CMSPhase {
     }
 
     public ConcurrentModeInterrupted(DateTimeStamp timeStamp, GCCause cause, double duration) {
-        this(timeStamp, GarbageCollectionTypes.ConcurrentModeInterrupted, cause, duration);
+        this(timeStamp, GarbageCollectionTypes.CONCURRENT_MODE_INTERRUPTED, cause, duration);
     }
 }

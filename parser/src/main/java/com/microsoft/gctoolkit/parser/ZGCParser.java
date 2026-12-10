@@ -762,16 +762,16 @@ public class ZGCParser extends UnifiedGCLogParser implements ZGCPatterns {
 
             switch (phase) {
                 case FULL:
-                    cycle = new ZGCFullCollection(startTimeStamp, GarbageCollectionTypes.ZGCFull, gcCause, duration);
+                    cycle = new ZGCFullCollection(startTimeStamp, GarbageCollectionTypes.ZGC_FULL, gcCause, duration);
                     break;
                 case MINOR_YOUNG:
-                    cycle = new ZGCYoungCollection(startTimeStamp, GarbageCollectionTypes.ZGCMinorYoung, gcCause, duration);
+                    cycle = new ZGCYoungCollection(startTimeStamp, GarbageCollectionTypes.ZGC_MINOR_YOUNG, gcCause, duration);
                     break;
                 case MAJOR_YOUNG:
-                    cycle = new ZGCYoungCollection(startTimeStamp, GarbageCollectionTypes.ZGCMajorYoung, gcCause, duration);
+                    cycle = new ZGCYoungCollection(startTimeStamp, GarbageCollectionTypes.ZGC_MAJOR_YOUNG, gcCause, duration);
                     break;
                 case MAJOR_OLD:
-                    cycle = new ZGCOldCollection(startTimeStamp, GarbageCollectionTypes.ZGCMajorOld, gcCause, duration);
+                    cycle = new ZGCOldCollection(startTimeStamp, GarbageCollectionTypes.ZGC_MAJOR_OLD, gcCause, duration);
                     break;
                 default:
                     throw new RuntimeException("Unknown GC phase: " + phase);

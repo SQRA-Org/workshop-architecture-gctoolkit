@@ -18,7 +18,7 @@ public class ConcurrentClearClaimedMarks extends G1GCConcurrentEvent {
      * @param duration duration of event
      */
     public ConcurrentClearClaimedMarks(DateTimeStamp timeStamp, double duration) {
-        super(timeStamp, GarbageCollectionTypes.ConcurrentClearClaimedMarks, GCCause.UNKNOWN_GCCAUSE, duration);
+        super(timeStamp, GarbageCollectionTypes.CONCURRENT_CLEAR_CLAIMED_MARKS, GCCause.UNKNOWN_GCCAUSE, duration);
     }
 
 

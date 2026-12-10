@@ -10,11 +10,11 @@ import com.microsoft.gctoolkit.time.DateTimeStamp;
 public class G1ConcurrentRebuildRememberedSets extends G1GCConcurrentEvent {
 
     public G1ConcurrentRebuildRememberedSets(DateTimeStamp timeStamp, double duration) {
-        super(timeStamp, GarbageCollectionTypes.G1GCConcurrentCleanup, GCCause.GCCAUSE_NOT_SET, duration);
+        super(timeStamp, GarbageCollectionTypes.G1GC_CONCURRENT_CLEANUP, GCCause.GCCAUSE_NOT_SET, duration);
     }
 
     public G1ConcurrentRebuildRememberedSets(DateTimeStamp timeStamp, GCCause cause, double duration) {
-        super(timeStamp, GarbageCollectionTypes.G1GCConcurrentCleanup, cause, duration);
+        super(timeStamp, GarbageCollectionTypes.G1GC_CONCURRENT_CLEANUP, cause, duration);
     }
 
 }

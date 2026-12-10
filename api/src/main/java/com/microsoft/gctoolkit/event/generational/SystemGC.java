@@ -13,10 +13,10 @@ public class SystemGC extends FullGC {
     }
 
     public SystemGC(DateTimeStamp timeStamp, GCCause cause, double duration) {
-        this(timeStamp, GarbageCollectionTypes.SystemGC, cause, duration);
+        this(timeStamp, GarbageCollectionTypes.SYSTEM_GC, cause, duration);
     }
 
     public SystemGC(DateTimeStamp timeStamp, double duration) {
-        this(timeStamp, GarbageCollectionTypes.SystemGC, GCCause.JAVA_LANG_SYSTEM, duration);
+        this(timeStamp, GarbageCollectionTypes.SYSTEM_GC, GCCause.JAVA_LANG_SYSTEM, duration);
     }
 }

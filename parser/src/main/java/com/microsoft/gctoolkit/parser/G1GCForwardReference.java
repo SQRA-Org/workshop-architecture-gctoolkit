@@ -65,7 +65,7 @@ class G1GCForwardReference extends ForwardReference {
     }
 
     boolean isConcurrentCycle() {
-        return gcType == GarbageCollectionTypes.Concurrent_Cycle;
+        return gcType == GarbageCollectionTypes.CONCURRENT_CYCLE;
     }
 
     //bag of stuff to maybe eliminate
@@ -709,19 +709,19 @@ class G1GCForwardReference extends ForwardReference {
 
     G1GCConcurrentEvent buildConcurrentPhaseEvent() {
         switch (getConcurrentPhase()) {
-            case ConcurrentClearClaimedMarks:
+            case CONCURRENT_CLEAR_CLAIMED_MARKS:
                 return new ConcurrentClearClaimedMarks(getStartTime(), getDuration());
-            case ConcurrentScanRootRegions:
+            case CONCURRENT_SCAN_ROOT_REGIONS:
                 return new ConcurrentScanRootRegion(getStartTime(), getDuration());
-            case Concurrent_Mark:
+            case MARK:
                 return buildConcurrentMark();
-            case ConcurrentCompleteCleanup:
+            case CONCURRENT_COMPLETE_CLEANUP:
                 return new ConcurrentCompleteCleanup(getStartTime(), getDuration());
-            case ConcurrentCreateLiveData:
+            case CONCURRENT_CREATE_LIVE_DATA:
                 return new ConcurrentCreateLiveData(getStartTime(), getDuration());
-            case ConcurrentCleanupForNextMark:
+            case CONCURRENT_CLEANUP_FOR_NEXT_MARK:
                 return new ConcurrentCleanupForNextMark(getStartTime(), getDuration());
-            case G1ConcurrentRebuildRememberedSets:
+            case G1_CONCURRENT_REBUILD_REMEMBERED_SETS:
                 return new G1ConcurrentRebuildRememberedSets(getStartTime(), getDuration());
             default:
                 LOGGER.warning("Unrecognized Concurrent Event " + getConcurrentPhase());
@@ -742,24 +742,24 @@ class G1GCForwardReference extends ForwardReference {
             throw new MalformedEvent("G1GC Event type is undefined (null): " + this.toString());
         }
         switch (this.gcType) {
-            case Young:
+            case YOUNG:
                 return buildYoung();
-            case Initial_Mark:
+            case INITIAL_MARK_PAUSE:
                 return buildInitialMark();
-            case Mixed:
+            case MIXED:
                 return buildMixed();
-            case G1GCFull:
+            case G1GC_FULL:
                 return buildFull();
-            case Concurrent_Cycle:
+            case CONCURRENT_CYCLE:
                 switch (pausePhaseDuringConcurrentCycle) {
-                    case G1GCRemark:
+                    case G1GC_REMARK:
                         return buildRemark();
-                    case G1GCCleanup:
+                    case G1GC_CLEANUP:
                         return buildCleanup();
                     default:
                         throw new MalformedEvent("Unrecognized (mostly) Concurrent Cycle Pause Event " + getConcurrentPhase());
                 }
-            case G1GCConcurrentUndoCycle:
+            case G1GC_CONCURRENT_UNDO_CYCLE:
                 // gctype is likely incorrectly set in the forward reference. The plan is to specialize the forward
                 // references thus allowing this event to be built here rather than in a specialized method.
                 // The phase is a reset that occurs after an eager collection of humongous regions. This event will be

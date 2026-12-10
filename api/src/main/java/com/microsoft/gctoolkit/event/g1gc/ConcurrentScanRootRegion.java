@@ -17,7 +17,7 @@ public class ConcurrentScanRootRegion extends G1GCConcurrentEvent {
      * @param duration duration of the event
      */
     public ConcurrentScanRootRegion(DateTimeStamp timeStamp, double duration) {
-        super(timeStamp, GarbageCollectionTypes.ConcurrentRootRegionScan, GCCause.UNKNOWN_GCCAUSE, duration);
+        super(timeStamp, GarbageCollectionTypes.CONCURRENT_ROOT_REGION_SCAN, GCCause.UNKNOWN_GCCAUSE, duration);
     }
 
     /**
@@ -26,7 +26,7 @@ public class ConcurrentScanRootRegion extends G1GCConcurrentEvent {
      * @param duration duration of the event
      */
     public ConcurrentScanRootRegion(DateTimeStamp timeStamp, GCCause cause, double duration) {
-        super(timeStamp, GarbageCollectionTypes.ConcurrentRootRegionScan, cause, duration);
+        super(timeStamp, GarbageCollectionTypes.CONCURRENT_ROOT_REGION_SCAN, cause, duration);
     }
 
 }

@@ -11,8 +11,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
-import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.ConcurrentModeFailure;
-import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.FullGC;
+import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.CONCURRENT_MODE_FAILURE;
+import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.FULL_GC;
 
 public class GenerationalForwardReference extends ForwardReference {
 
@@ -97,11 +97,11 @@ public class GenerationalForwardReference extends ForwardReference {
     }
 
     public void convertToConcurrentModeFailure() {
-        gcType = ConcurrentModeFailure;
+        gcType = CONCURRENT_MODE_FAILURE;
     }
 
     public void convertToSerialFull() {
-        gcType = FullGC;
+        gcType = FULL_GC;
     }
 
     public void addFullGCPhase(String phase, double duration) {

@@ -9,7 +9,7 @@ import com.microsoft.gctoolkit.time.DateTimeStamp;
 public class ConcurrentPreClean extends CMSConcurrentEvent {
 
     public ConcurrentPreClean(DateTimeStamp timeStamp, double duration, double cpuTime, double wallClockTime) {
-        super(timeStamp, GarbageCollectionTypes.Concurrent_Preclean, GCCause.UNKNOWN_GCCAUSE, duration, cpuTime, wallClockTime);
+        super(timeStamp, GarbageCollectionTypes.CONCURRENT_PRECLEAN, GCCause.UNKNOWN_GCCAUSE, duration, cpuTime, wallClockTime);
     }
 
 }

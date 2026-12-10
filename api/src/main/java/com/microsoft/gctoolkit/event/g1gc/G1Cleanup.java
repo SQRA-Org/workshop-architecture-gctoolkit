@@ -16,7 +16,7 @@ public class G1Cleanup extends G1RealPause {
      * @param duration duration of the event
      */
     public G1Cleanup(DateTimeStamp timeStamp, double duration) {
-        super(timeStamp, GarbageCollectionTypes.G1GCCleanup, GCCause.GCCAUSE_NOT_SET, duration);
+        super(timeStamp, GarbageCollectionTypes.G1GC_CLEANUP, GCCause.GCCAUSE_NOT_SET, duration);
     }
 
 }

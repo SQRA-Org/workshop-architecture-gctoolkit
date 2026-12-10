@@ -388,7 +388,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
 
     public void defNewWithTenuring(GCLogTrace trace, String line) {
         scavengeTimeStamp = getClock();
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.DefNew;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.DEF_NEW;
     }
 
     //3.299: [Full GC (Metadata GC Threshold) 3.299: [Tenured: 21006K->20933K(21888K), 0.0230475 secs] 29003K->20933K(31680K), [Metapace: 12111K->12111K(12672K)], 0.0231557 secs]
@@ -414,25 +414,25 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
     //9.811: [GC 9.811: [ParNew
     private void parNewWithTenuring(GCLogTrace trace, String line) {
         scavengeTimeStamp = getClock();
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.ParNew;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.PAR_NEW;
         gcCauseForwardReference = trace.gcCause();
     }
 
     private void fullGCFLSBefore(GCLogTrace trace, String line) {
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.FullGC;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.FULL_GC;
         fullGCTimeStamp = getClock();
         gcCauseForwardReference = trace.gcCause();
     }
 
 
     private void parNewFLSBefore(GCLogTrace trace, String line) {
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.ParNew;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.PAR_NEW;
         scavengeTimeStamp = getClock();
         gcCauseForwardReference = trace.gcCause();
     }
 
     private void parNewFLSAfter(GCLogTrace trace, String line) {
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.ParNew;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.PAR_NEW;
         youngMemoryPoolSummaryForwardReference = trace.getOccupancyBeforeAfterWithMemoryPoolSizeSummary(3);
         heapForwardReference = getTotalOccupancyBeforeAfterWithTotalHeapPoolSizeSummary(trace, 10);
     }
@@ -444,7 +444,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
 
     private void parNewConcurrentModeFailureFLSAfter(GCLogTrace trace, String line) {
         if (garbageCollectionTypeForwardReference == null)
-            garbageCollectionTypeForwardReference = GarbageCollectionTypes.ConcurrentModeFailure;
+            garbageCollectionTypeForwardReference = GarbageCollectionTypes.CONCURRENT_MODE_FAILURE;
         if (gcCauseForwardReference == null)
             gcCauseForwardReference = GCCause.LAST_GC_CAUSE;
         tenuredForwardReference = trace.getOccupancyBeforeAfterWithMemoryPoolSizeSummary(1);
@@ -453,7 +453,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
     }
 
     private void parNewFLSTime(GCLogTrace trace, String line) {
-        if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.ParNewPromotionFailed) {
+        if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.PAR_NEW_PROMOTION_FAILED) {
             ParNewPromotionFailed parNew = new ParNewPromotionFailed(getClock(), gcCauseForwardReference, scavengeDurationForwardReference);
             MemoryPoolSummary heap = new MemoryPoolSummary(heapForwardReference.getOccupancyBeforeCollection(), heapForwardReference.getOccupancyBeforeCollection(), heapForwardReference.getSizeAfterCollection());
             parNew.add(youngMemoryPoolSummaryForwardReference, heap);
@@ -464,13 +464,13 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
             cmf.addBinaryTreeDictionary(new BinaryTreeDictionary(totalFreeSpaceForwardReference, maxChunkSizeForwardReference, numberOfBlocksForwardReference, averageBlockSizeForwardReference, treeHeightForwardReference));
             publish(parNew);
             publish(cmf);
-        } else if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.ParNew) {
+        } else if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.PAR_NEW) {
             ParNew collection = new ParNew(scavengeTimeStamp, gcCauseForwardReference, trace.getPauseTime());
             collection.add(youngMemoryPoolSummaryForwardReference, heapForwardReference);
             collection.add(extractCPUSummary(line));
             collection.addBinaryTreeDictionary(new BinaryTreeDictionary(totalFreeSpaceForwardReference, maxChunkSizeForwardReference, numberOfBlocksForwardReference, averageBlockSizeForwardReference, treeHeightForwardReference));
             publish(collection);
-        } else if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.ConcurrentModeFailure) {
+        } else if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.CONCURRENT_MODE_FAILURE) {
             MemoryPoolSummary heap = new MemoryPoolSummary(heapForwardReference.getOccupancyBeforeCollection(), heapForwardReference.getSizeAfterCollection(), heapForwardReference.getOccupancyBeforeCollection(), heapForwardReference.getSizeAfterCollection());
             double portionOfPauseToSubtract =  ( parNewForwardReference == null) ? 0.0d : parNewForwardReference.getDuration();
             ConcurrentModeFailure concurrentModeFailure = new ConcurrentModeFailure(fullGCTimeStamp, gcCauseForwardReference, trace.getPauseTime() - portionOfPauseToSubtract);
@@ -484,7 +484,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
                 publish(parNewForwardReference);
             }
             publish(concurrentModeFailure);
-        } else if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.FullGC) {
+        } else if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.FULL_GC) {
             MemoryPoolSummary heap = new MemoryPoolSummary(heapForwardReference.getOccupancyBeforeCollection(), heapForwardReference.getSizeAfterCollection(), heapForwardReference.getOccupancyBeforeCollection(), heapForwardReference.getSizeAfterCollection());
             FullGC fullGc = new FullGC(fullGCTimeStamp, gcCauseForwardReference, trace.getDuration());
             fullGc.add(heap);
@@ -584,7 +584,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
 
     public void parNewReferenceSplit(GCLogTrace trace, String line) {
         scavengeTimeStamp = getClock();
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.ParNew;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.PAR_NEW;
         gcCauseForwardReference = trace.gcCause();
         referenceGCForwardReference = extractPrintReferenceGC(line);
     }
@@ -598,14 +598,14 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
     }
 
     public void parNewReferenceSplitByTLAB(GCLogTrace trace, String line) {
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.ParNew;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.PAR_NEW;
         gcCauseForwardReference = trace.gcCause();
         referenceGCForwardReference = extractPrintReferenceGC(line);
     }
 
     public void defNewReference(GCLogTrace trace, String line) {
         scavengeTimeStamp = getClock();
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.DefNew;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.DEF_NEW;
         gcCauseForwardReference = trace.gcCause();
         referenceGCForwardReference = extractPrintReferenceGC(line);
     }
@@ -622,7 +622,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
 
     public void parNewPromotionFailedDetails(GCLogTrace trace, String line) {
         scavengeTimeStamp = getClock();
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.ParNewPromotionFailed;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.PAR_NEW_PROMOTION_FAILED;
         gcCauseForwardReference = GCCause.PROMOTION_FAILED;
         ArrayList<Integer> blocks = new ArrayList<>();
         GCLogTrace block = PARNEW_PROMOTION_FAILURE_SIZE_BLOCK.parse(line);
@@ -651,7 +651,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
     //5273.802: [GC 5273.803: [ParNew (promotion failed)
     public void parNewPromotionFailedTenuring(GCLogTrace trace, String line) {
         scavengeTimeStamp = getClock();
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.ParNewPromotionFailed;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.PAR_NEW_PROMOTION_FAILED;
         gcCauseForwardReference = GCCause.PROMOTION_FAILED;
     }
 
@@ -669,7 +669,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
         concurrentPhaseEnd(trace,line,15);
         int offset = (trace.groupCount() == 23) ? 0 : 2;
         scavengeTimeStamp = getClock();
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.ParNewPromotionFailed;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.PAR_NEW_PROMOTION_FAILED;
         gcCauseForwardReference = GCCause.PROMOTION_FAILED;
         youngMemoryPoolSummaryForwardReference = trace.getOccupancyBeforeAfterWithMemoryPoolSizeSummary(8 - offset);
         scavengeDurationForwardReference = trace.getDoubleGroup(14 - offset);
@@ -686,7 +686,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
 
     public void concurrentMarkSweepBailingToForeground(GCLogTrace trace, String line) {
         scavengeTimeStamp = getClock();
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.ParNew;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.PAR_NEW;
         gcCauseForwardReference = trace.gcCause();
         youngMemoryPoolSummaryForwardReference = trace.getOccupancyBeforeAfterWithMemoryPoolSizeSummary(12);
         scavengeDurationForwardReference = trace.getDoubleGroup(trace.groupCount() - 1);
@@ -720,7 +720,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
 
     public void parNewPLAB(GCLogTrace trace, String line) {
         scavengeTimeStamp = getClock();
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.ParNew;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.PAR_NEW;
         gcCauseForwardReference = trace.gcCause();
     }
 
@@ -734,7 +734,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
     //185853.508: [GC 185853.508: [ParNew (promotion failed): 153265K->152331K(153344K), 0.1020210 secs]185853.610: [CMS CMS: abort preclean due to time 185853.688: [CMS-concurrent-abortable-preclean: 1.470/5.538 secs]
     //195325.615: [GC 195325.615: [ParNew (promotion failed): 153344K->153146K(153344K), 0.1193410 secs]195325.734: [CMS CMS: abort preclean due to time 195325.811: [CMS-concurrent-abortable-preclean: 3.142/5.277 secs]
     public void parNewPromotionFailedTimeAbortPreclean(GCLogTrace trace, String line) {
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.ParNewPromotionFailed;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.PAR_NEW_PROMOTION_FAILED;
         gcCauseForwardReference = GCCause.PROMOTION_FAILED;
         scavengeDurationForwardReference = trace.getDoubleGroup((2 * TIME_DATE_OFFSET) + 6);
         fullGCTimeStamp = getClock().add(scavengeDurationForwardReference);
@@ -745,7 +745,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
     // todo: doesn't seem to be test coverage for this
     public void parNewPromotionFailedConcurrentPhase(GCLogTrace trace, String line) {
         scavengeTimeStamp = trace.getDateTimeStamp();
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.ParNew;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.PAR_NEW;
         gcCauseForwardReference = trace.gcCause();
         scavengeDurationForwardReference = trace.getDoubleGroup(18);
         youngMemoryPoolSummaryForwardReference = trace.getOccupancyBeforeAfterWithMemoryPoolSizeSummary(12);
@@ -759,7 +759,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
     public void corruptedParNewConcurrentPhase(GCLogTrace trace, String line) {
         scavengeTimeStamp = trace.getDateTimeStamp();
         gcCauseForwardReference = trace.gcCause();
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.ParNew;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.PAR_NEW;
         concurrentPhaseEnd(trace,line,11);
     }
 
@@ -843,7 +843,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
 
     public void scavengeBeforeRemarkTenuring(GCLogTrace trace, String line) {
         scavengeTimeStamp = trace.getDateTimeStamp(2);
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.ParNew;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.PAR_NEW;
     }
 
     public void parallelRemarkStringSymbolClause(GCLogTrace trace, String line) {
@@ -901,13 +901,13 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
     public void tenuringDetails(GCLogTrace trace, String line) {
         MemoryPoolSummary young = trace.getOccupancyBeforeAfterWithMemoryPoolSizeSummary(1);
         MemoryPoolSummary heap = getTotalOccupancyBeforeAfterWithTotalHeapPoolSizeSummary(trace, 8);
-        if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.ParNew) {
+        if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.PAR_NEW) {
             ParNew collection = new ParNew(scavengeTimeStamp, gcCauseForwardReference, trace.getDuration());
             collection.add(young, heap);
             collection.add(referenceGCForwardReference);
             collection.add(extractCPUSummary(line));
             publish(collection);
-        } else if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.DefNew) {
+        } else if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.DEF_NEW) {
             DefNew collection = new DefNew(scavengeTimeStamp, gcCauseForwardReference, trace.getDoubleGroup(14));
             collection.add(young, heap);
             collection.add(referenceGCForwardReference);
@@ -923,7 +923,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
         MemoryPoolSummary tenuredPoolSummary = trace.getOccupancyBeforeAfterWithMemoryPoolSizeSummary(1);
         MemoryPoolSummary heapSummary = getTotalOccupancyBeforeAfterWithTotalHeapPoolSizeSummary(trace, 8);
         //Must be preceded by a young gen collection
-        if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.ParNew) {
+        if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.PAR_NEW) {
             ParNew collection = new ParNew(scavengeTimeStamp, gcCauseForwardReference, scavengeDurationForwardReference);
             collection.add(youngMemoryPoolSummaryForwardReference,
                     new MemoryPoolSummary(tenuredPoolSummary.getOccupancyBeforeCollection(), tenuredPoolSummary.getSizeBeforeCollection(), tenuredPoolSummary.getOccupancyBeforeCollection(), tenuredPoolSummary.getSizeAfterCollection()),
@@ -932,7 +932,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
             publish(collection, false);
             failure = new ConcurrentModeFailure(getClock(), gcCauseForwardReference, trace.getDoubleGroup(trace.groupCount()));
             youngMemoryPoolSummaryForwardReference = heapSummary.minus(tenuredPoolSummary);
-        } else if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.DefNew) {
+        } else if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.DEF_NEW) {
             DefNew collection = new DefNew(scavengeTimeStamp, gcCauseForwardReference, scavengeDurationForwardReference);
             collection.add(youngMemoryPoolSummaryForwardReference,
                     new MemoryPoolSummary(tenuredPoolSummary.getOccupancyBeforeCollection(), tenuredPoolSummary.getSizeBeforeCollection(), tenuredPoolSummary.getOccupancyBeforeCollection(), tenuredPoolSummary.getSizeAfterCollection()),
@@ -941,7 +941,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
             publish(collection, false);
             failure = new ConcurrentModeFailure(getClock(), gcCauseForwardReference, trace.getDoubleGroup(trace.groupCount()));
             youngMemoryPoolSummaryForwardReference = heapSummary.minus(tenuredPoolSummary);
-        } else if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.ParNewPromotionFailed) {
+        } else if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.PAR_NEW_PROMOTION_FAILED) {
             ParNewPromotionFailed collection = new ParNewPromotionFailed(scavengeTimeStamp, gcCauseForwardReference, scavengeDurationForwardReference);
             collection.add(youngMemoryPoolSummaryForwardReference,
                     new MemoryPoolSummary(tenuredPoolSummary.getOccupancyBeforeCollection(), tenuredPoolSummary.getSizeBeforeCollection(), tenuredPoolSummary.getOccupancyBeforeCollection(), tenuredPoolSummary.getSizeAfterCollection()),
@@ -950,8 +950,8 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
             publish(collection, false);
             failure = new ConcurrentModeFailure(getClock(), gcCauseForwardReference, trace.getDoubleGroup(trace.groupCount()));
             youngMemoryPoolSummaryForwardReference = heapSummary.minus(tenuredPoolSummary);
-        } else if ((garbageCollectionTypeForwardReference == GarbageCollectionTypes.ConcurrentModeFailure) ||
-                (garbageCollectionTypeForwardReference == GarbageCollectionTypes.FullGC)) {
+        } else if ((garbageCollectionTypeForwardReference == GarbageCollectionTypes.CONCURRENT_MODE_FAILURE) ||
+                (garbageCollectionTypeForwardReference == GarbageCollectionTypes.FULL_GC)) {
             if (line.contains("interrupted")) {
                 failure = new ConcurrentModeInterrupted(fullGCTimeStamp, gcCauseForwardReference, trace.getDoubleGroup(trace.groupCount()));
             } else {
@@ -1077,7 +1077,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
         MemoryPoolSummary heap = getTotalOccupancyBeforeAfterWithTotalHeapPoolSizeSummary(trace, 8);
         int dutyCycle = trace.getIntegerGroup(14);
 
-        if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.ParNew) {
+        if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.PAR_NEW) {
             ParNew collection = new ParNew(scavengeTimeStamp, gcCauseForwardReference, trace.getDoubleGroup(trace.groupCount()));
             collection.add(young, heap.minus(young), heap);
             collection.recordDutyCycle(dutyCycle);
@@ -1092,13 +1092,13 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
          Desired survivor size 32768 bytes, new threshold 0 (max 0)
          : 214K->0K(81856K), 0.0211649 secs] 1423543K->1423340K(2097088K) icms_dc=39 , 0.0218647 secs]
          */
-        else if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.FullGC) {
+        else if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.FULL_GC) {
             SystemGC collection = new SystemGC(fullGCTimeStamp, GCCause.JAVA_LANG_SYSTEM, trace.getDoubleGroup(trace.groupCount()));
             collection.add(young, heap.minus(young), heap);
             collection.recordDutyCycle(dutyCycle);
             collection.add(extractCPUSummary(line));
             publish(collection);
-        } else if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.ParNewPromotionFailed) {
+        } else if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.PAR_NEW_PROMOTION_FAILED) {
             ParNewPromotionFailed collection = new ParNewPromotionFailed(scavengeTimeStamp, GCCause.PROMOTION_FAILED, trace.getDoubleGroup(trace.groupCount()));
             collection.add(young, heap.minus(young), heap);
             collection.recordDutyCycle(dutyCycle);
@@ -1111,15 +1111,15 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
     //(concurrent mode failure): 8465K->22006K(1926784K), 0.3222180 secs] 28136K->22006K(2080128K), [CMS Perm : 51702K->51627K(52016K)] icms_dc=5 , 0.3224000 secs]
     //(concurrent mode failure): 1696350K->613432K(2015232K), 22.0030939 secs] 1772267K->613432K(2097088K) icms_dc=100 , 22.3467890 secs]
     public void iCMSConcurrentModeFailure(GCLogTrace trace, String line) {
-        if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.FullGC || garbageCollectionTypeForwardReference == GarbageCollectionTypes.ConcurrentModeFailure) {
+        if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.FULL_GC || garbageCollectionTypeForwardReference == GarbageCollectionTypes.CONCURRENT_MODE_FAILURE) {
             ConcurrentModeFailure failure = new ConcurrentModeFailure(fullGCTimeStamp, GCCause.UNKNOWN_GCCAUSE, trace.getDuration());
             failure.add(getTotalOccupancyBeforeAfterWithTotalHeapPoolSizeSummary(trace, 8));
             failure.recordDutyCycle(trace.getIntegerGroup(21));
             failure.add(extractCPUSummary(line));
             publish(failure);
-        } else if ((garbageCollectionTypeForwardReference == GarbageCollectionTypes.ParNew) || (garbageCollectionTypeForwardReference == GarbageCollectionTypes.ParNewPromotionFailed)) {
+        } else if ((garbageCollectionTypeForwardReference == GarbageCollectionTypes.PAR_NEW) || (garbageCollectionTypeForwardReference == GarbageCollectionTypes.PAR_NEW_PROMOTION_FAILED)) {
             ParNew collection;
-            if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.ParNew)
+            if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.PAR_NEW)
                 collection = new ParNew(scavengeTimeStamp, gcCauseForwardReference, trace.getDoubleGroup(trace.groupCount()));
             else
                 collection = new ParNewPromotionFailed(scavengeTimeStamp, trace.getDoubleGroup(trace.groupCount()) - trace.getDoubleGroup(7));
@@ -1172,7 +1172,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
     //49.191: [Full GC 49.191: [CMS49.230: [CMS-concurrent-preclean: 0.353/1.463 secs]
     public void fullGCInterruptsConcurrentPhase(GCLogTrace trace, String line) {
         fullGCTimeStamp = getClock();
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.FullGC;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.FULL_GC;
         gcCauseForwardReference = trace.gcCause();
         endOfConcurrentPhase(trace,trace.getDateTimeStamp(3), 11);
     }
@@ -1428,8 +1428,8 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
     }
 
     public void concurrentModeFailureSplitByLargeBlock(GCLogTrace trace, String line) {
-        if ( garbageCollectionTypeForwardReference == GarbageCollectionTypes.FullGC)
-            garbageCollectionTypeForwardReference = GarbageCollectionTypes.ConcurrentModeFailure;
+        if ( garbageCollectionTypeForwardReference == GarbageCollectionTypes.FULL_GC)
+            garbageCollectionTypeForwardReference = GarbageCollectionTypes.CONCURRENT_MODE_FAILURE;
     }
 
     public void fullParNewConcurrentModeFailurePerm(GCLogTrace trace, String line) {
@@ -1499,14 +1499,14 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
 
     //285.945: [ParNew 173250K->163849K(190460K), 0.0044482 secs]
     public void parNewNoDetails(GCLogTrace trace, String line) {
-        ParNew parNew = new ParNew(getClock(), GarbageCollectionTypes.Young, GCCause.UNKNOWN_GCCAUSE, trace.getDoubleGroup(trace.groupCount()));
+        ParNew parNew = new ParNew(getClock(), GarbageCollectionTypes.YOUNG, GCCause.UNKNOWN_GCCAUSE, trace.getDoubleGroup(trace.groupCount()));
         parNew.add(getTotalOccupancyBeforeAfterWithTotalHeapPoolSizeSummary(trace, 3));
         parNew.add(extractCPUSummary(line));
         publish(parNew);
     }
 
     public void youngNoDetails(GCLogTrace trace, String line) {
-        YoungGC youngGC = new YoungGC(getClock(), GarbageCollectionTypes.Young, GCCause.UNKNOWN_GCCAUSE, trace.getDuration());
+        YoungGC youngGC = new YoungGC(getClock(), GarbageCollectionTypes.YOUNG, GCCause.UNKNOWN_GCCAUSE, trace.getDuration());
         youngGC.add(getTotalOccupancyBeforeAfterWithTotalHeapPoolSizeSummary(trace, 6));
         youngGC.add(extractCPUSummary(line));
         publish(youngGC);
@@ -1539,7 +1539,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
     //81627.388: [ParNew
     //17552K->6881K(79808K), 0.0025012 secs]
     public void parNewStart(GCLogTrace trace, String line) {
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.ParNew;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.PAR_NEW;
         if (gcCauseForwardReference == null)
             gcCauseForwardReference = GCCause.UNKNOWN_GCCAUSE;
         scavengeTimeStamp = getClock();
@@ -1549,18 +1549,18 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
     //split by tenuring distribution records or misc debug statements.
     public void gcStart(GCLogTrace trace, String line) {
         scavengeTimeStamp = getClock();
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.Young;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.YOUNG;
         gcCauseForwardReference = trace.gcCause();
     }
 
     public void youngSplitNoDetails(GCLogTrace trace, String line) {
-        if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.ParNew) {
-            ParNew parNew = new ParNew(scavengeTimeStamp, GarbageCollectionTypes.ParNew, GCCause.UNKNOWN_GCCAUSE, trace.getDoubleGroup(trace.groupCount()));
+        if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.PAR_NEW) {
+            ParNew parNew = new ParNew(scavengeTimeStamp, GarbageCollectionTypes.PAR_NEW, GCCause.UNKNOWN_GCCAUSE, trace.getDoubleGroup(trace.groupCount()));
             parNew.add(getTotalOccupancyBeforeAfterWithTotalHeapPoolSizeSummary(trace, 1));
             parNew.add(extractCPUSummary(line));
             publish(parNew);
-        } else if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.Young) {
-            YoungGC youngGC = new YoungGC(scavengeTimeStamp, GarbageCollectionTypes.Young, GCCause.UNKNOWN_GCCAUSE, trace.getDoubleGroup(trace.groupCount()));
+        } else if (garbageCollectionTypeForwardReference == GarbageCollectionTypes.YOUNG) {
+            YoungGC youngGC = new YoungGC(scavengeTimeStamp, GarbageCollectionTypes.YOUNG, GCCause.UNKNOWN_GCCAUSE, trace.getDoubleGroup(trace.groupCount()));
             youngGC.add(getTotalOccupancyBeforeAfterWithTotalHeapPoolSizeSummary(trace, 1));
             youngGC.add(extractCPUSummary(line));
             publish(youngGC);
@@ -1638,20 +1638,20 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
         fullGCTimeStamp = getClock();
         gcCauseForwardReference = trace.gcCause();
         if (gcCauseForwardReference == GCCause.JAVA_LANG_SYSTEM)
-            garbageCollectionTypeForwardReference = GarbageCollectionTypes.SystemGC;
+            garbageCollectionTypeForwardReference = GarbageCollectionTypes.SYSTEM_GC;
         else
-            garbageCollectionTypeForwardReference = GarbageCollectionTypes.PSFull;
+            garbageCollectionTypeForwardReference = GarbageCollectionTypes.PS_FULL;
     }
 
     public void psFullReferenceSplit(GCLogTrace trace, String line) {
         fullGCTimeStamp = getClock();
         gcCauseForwardReference = trace.gcCause();
         if (gcCauseForwardReference == GCCause.JAVA_LANG_SYSTEM)
-            garbageCollectionTypeForwardReference = GarbageCollectionTypes.SystemGC;
+            garbageCollectionTypeForwardReference = GarbageCollectionTypes.SYSTEM_GC;
         else if (gcCauseForwardReference == GCCause.HEAP_DUMP)
-            garbageCollectionTypeForwardReference = GarbageCollectionTypes.SystemGC;
+            garbageCollectionTypeForwardReference = GarbageCollectionTypes.SYSTEM_GC;
         else
-            garbageCollectionTypeForwardReference = GarbageCollectionTypes.PSFull;
+            garbageCollectionTypeForwardReference = GarbageCollectionTypes.PS_FULL;
     }
 
     public void psFullReference(GCLogTrace trace, String line) {
@@ -1672,7 +1672,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
 
     //47047.534: [Full GC (System.gc()) 47047.534: [Tenured: 292298K->278286K(699072K), 0.7450752 secs] 350258K->278286K(1013824K), [Metaspace: 99239K->99239K(1140736K)], 0.7451777 secs] [Times: user=0.74 sys=0.00, real=0.75 secs]
     public void psFullReferenceJDK8(GCLogTrace trace, String line) {
-        FullGC fullGC = new FullGC(getClock(), GarbageCollectionTypes.FullGC, trace.gcCause(), trace.getDuration());
+        FullGC fullGC = new FullGC(getClock(), GarbageCollectionTypes.FULL_GC, trace.gcCause(), trace.getDuration());
         MemoryPoolSummary tenured = trace.getOccupancyBeforeAfterWithMemoryPoolSizeSummary(30);
         MemoryPoolSummary heap = trace.getOccupancyBeforeAfterWithMemoryPoolSizeSummary(37);
         fullGC.add(heap.minus(tenured), tenured, heap);
@@ -1697,7 +1697,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
     public void psFullErgonomicsPhases(GCLogTrace trace, String line) {
         fullGCTimeStamp = getClock();
         gcCauseForwardReference = trace.gcCause();
-        garbageCollectionTypeForwardReference = (gcCauseForwardReference != GCCause.JAVA_LANG_SYSTEM) ? GarbageCollectionTypes.FullGC : GarbageCollectionTypes.SystemGC;
+        garbageCollectionTypeForwardReference = (gcCauseForwardReference != GCCause.JAVA_LANG_SYSTEM) ? GarbageCollectionTypes.FULL_GC : GarbageCollectionTypes.SYSTEM_GC;
     }
 
     public void psFullReferencePhase(GCLogTrace trace, String line) {
@@ -1721,7 +1721,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
     }
 
     public void psYoungAdaptiveSizePolicy(GCLogTrace trace, String line) {
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.PSYoungGen;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.PS_YOUNG_GEN;
         scavengeTimeStamp = getClock();
         gcCauseForwardReference = trace.gcCause();
         if (line.contains("SoftReference"))
@@ -1729,7 +1729,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
     }
 
     public void psFullAdaptiveSizePolicy(GCLogTrace trace, String line) {
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.PSFull;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.PS_FULL;
         fullGCTimeStamp = getClock();
         gcCauseForwardReference = trace.gcCause();
     }
@@ -1770,7 +1770,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
     }
 
     public void psPromotionFailed(GCLogTrace trace, String line) {
-        if (GarbageCollectionTypes.DefNew == garbageCollectionTypeForwardReference) {
+        if (GarbageCollectionTypes.DEF_NEW == garbageCollectionTypeForwardReference) {
             DefNew youngGC = new DefNew(scavengeTimeStamp, gcCauseForwardReference, trace.getDoubleGroup(7));
             MemoryPoolSummary young = trace.getOccupancyBeforeAfterWithMemoryPoolSizeSummary(1);
             MemoryPoolSummary heap = new MemoryPoolSummary(young.getOccupancyBeforeCollection() + trace.toKBytes(9), trace.toKBytes(20), trace.toKBytes(16), trace.toKBytes(20));
@@ -1799,7 +1799,7 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
             LOGGER.warning("Unable to parse -> " + trace);
         }
         scavengeTimeStamp = getClock();
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.DefNew;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.DEF_NEW;
     }
 
     public void rescanSplitUnloadingString(GCLogTrace trace, String line) {
@@ -1857,14 +1857,14 @@ public class GenerationalHeapParser extends PreUnifiedGCLogParser implements Sim
     }
 
     public void preCleanReferenceParNewReference(GCLogTrace trace, String line) {
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.ParNew;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.PAR_NEW;
         scavengeTimeStamp = getClock();
         gcCauseForwardReference = trace.gcCause(16);
         referenceGCForwardReference = extractPrintReferenceGC(line);
     }
 
     public void scavengeBeforeRemarkReferenceSplit(GCLogTrace trace, String line) {
-        garbageCollectionTypeForwardReference = GarbageCollectionTypes.ParNew;
+        garbageCollectionTypeForwardReference = GarbageCollectionTypes.PAR_NEW;
         remarkTimeStamp = getClock();
         scavengeTimeStamp = getClock();
         gcCauseForwardReference = GCCause.CMS_FINAL_REMARK;

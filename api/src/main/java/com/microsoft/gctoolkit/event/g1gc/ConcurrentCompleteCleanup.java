@@ -17,7 +17,7 @@ public class ConcurrentCompleteCleanup extends G1GCConcurrentEvent {
      * @param duration duration of event
      */
     public ConcurrentCompleteCleanup(DateTimeStamp timeStamp, double duration) {
-        super(timeStamp, GarbageCollectionTypes.ConcurrentCompleteCleanup, GCCause.UNKNOWN_GCCAUSE, duration);
+        super(timeStamp, GarbageCollectionTypes.CONCURRENT_COMPLETE_CLEANUP, GCCause.UNKNOWN_GCCAUSE, duration);
     }
 
     /**
@@ -27,7 +27,7 @@ public class ConcurrentCompleteCleanup extends G1GCConcurrentEvent {
      * @param duration duration of event
      */
     public ConcurrentCompleteCleanup(DateTimeStamp timeStamp, GCCause cause, double duration) {
-        super(timeStamp, GarbageCollectionTypes.ConcurrentCompleteCleanup, cause, duration);
+        super(timeStamp, GarbageCollectionTypes.CONCURRENT_COMPLETE_CLEANUP, cause, duration);
     }
 
 }

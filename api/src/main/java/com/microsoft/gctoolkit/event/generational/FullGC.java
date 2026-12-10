@@ -15,7 +15,7 @@ public class FullGC extends GenerationalGCPauseEvent {
     }
 
     public FullGC(DateTimeStamp timeStamp, GCCause cause, double duration) {
-        super(timeStamp, GarbageCollectionTypes.FullGC, cause, duration);
+        super(timeStamp, GarbageCollectionTypes.FULL_GC, cause, duration);
     }
 
     public void recordDutyCycle(int dutyCycle) {

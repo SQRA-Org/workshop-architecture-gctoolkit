@@ -41,19 +41,19 @@ import java.util.function.BiConsumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.Abortable_Preclean;
-import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.ConcurrentModeFailure;
-import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.Concurrent_Mark;
-import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.Concurrent_Preclean;
-import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.Concurrent_Reset;
-import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.Concurrent_Sweep;
-import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.DefNew;
-import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.FullGC;
-import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.InitialMark;
-import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.PSFull;
-import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.PSYoungGen;
-import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.ParNew;
-import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.Remark;
+import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.ABORTABLE_PRECLEAN;
+import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.CONCURRENT_MODE_FAILURE;
+import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.MARK;
+import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.CONCURRENT_PRECLEAN;
+import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.CONCURRENT_RESET;
+import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.CONCURRENT_SWEEP;
+import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.DEF_NEW;
+import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.FULL_GC;
+import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.INITIAL_MARK;
+import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.PS_FULL;
+import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.PS_YOUNG_GEN;
+import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.PAR_NEW;
+import static com.microsoft.gctoolkit.event.GarbageCollectionTypes.REMARK;
 
 /**
  * TODO No reports or views generated from this data yet.
@@ -107,11 +107,11 @@ public class UnifiedGenerationalParser extends UnifiedGCLogParser implements Uni
     }
 
     private final Map<String, GarbageCollectionTypes> concurrentPhases = Map.of(
-            "Mark", Concurrent_Mark,
-            "Preclean", Concurrent_Preclean,
-            "Abortable Preclean", Abortable_Preclean,
-            "Sweep", Concurrent_Sweep,
-            "Reset", Concurrent_Reset
+            "Mark", MARK,
+            "Preclean", CONCURRENT_PRECLEAN,
+            "Abortable Preclean", ABORTABLE_PRECLEAN,
+            "Sweep", CONCURRENT_SWEEP,
+            "Reset", CONCURRENT_RESET
     );
     
     public UnifiedGenerationalParser() {
@@ -171,17 +171,17 @@ public class UnifiedGenerationalParser extends UnifiedGCLogParser implements Uni
         if (pauseEvent != null)
             LOGGER.warning("Young pause event not recorded: " + pauseEvent.getGcID());
         if (diary.isCMS())
-            pauseEvent = new GenerationalForwardReference(ParNew, new Decorators(line), super.GCID_COUNTER.parse(line).getIntegerGroup(1));
+            pauseEvent = new GenerationalForwardReference(PAR_NEW, new Decorators(line), super.GCID_COUNTER.parse(line).getIntegerGroup(1));
         else if (diary.isPSYoung())
-            pauseEvent = new GenerationalForwardReference(PSYoungGen, new Decorators(line), super.GCID_COUNTER.parse(line).getIntegerGroup(1));
+            pauseEvent = new GenerationalForwardReference(PS_YOUNG_GEN, new Decorators(line), super.GCID_COUNTER.parse(line).getIntegerGroup(1));
         else if (diary.isSerialFull())
-            pauseEvent = new GenerationalForwardReference(DefNew, new Decorators(line), super.GCID_COUNTER.parse(line).getIntegerGroup(1));
+            pauseEvent = new GenerationalForwardReference(DEF_NEW, new Decorators(line), super.GCID_COUNTER.parse(line).getIntegerGroup(1));
         else {
             LOGGER.warning("Unrecognized collection phase -> " + line);
             return;
         }
         pauseEvent.setStartTime(getClock());
-    	currentGcId = pauseEvent.getGcID();
+        currentGcId = pauseEvent.getGcID();
         pauseEvent.setGCCause(trace.gcCause(1, 0));
     }
 
@@ -230,31 +230,31 @@ public class UnifiedGenerationalParser extends UnifiedGCLogParser implements Uni
     }
 
     private void youngDetails(GCLogTrace trace, String line) {
-    	boolean isNoDetailsEvent = false;
-    	int gcid = GCLogParser.GCID_COUNTER.parse(line).getIntegerGroup(1);
-    	
-    	if (pauseEvent == null && gcid > currentGcId) {
-        	// #457 - Unified-Parallel file without details doesn't trigger youngHeader(). 
-        	// As a result pauseEvent never gets initialized.  We'll do it manually here.    		
-    		
-    		// Dependent capture groups in youngHeader() should be the same, so we can just
-    		// call it to initialize pauseEvent rather than duplicating code.
-    		youngHeader(trace, line);
-    		
-    		// Track that we've created the event here.
-    		isNoDetailsEvent = true;
-    	} 
-    	
+        boolean isNoDetailsEvent = false;
+        int gcid = GCLogParser.GCID_COUNTER.parse(line).getIntegerGroup(1);
+        
+        if (pauseEvent == null && gcid > currentGcId) {
+                // #457 - Unified-Parallel file without details doesn't trigger youngHeader(). 
+                // As a result pauseEvent never gets initialized.  We'll do it manually here.                   
+                
+                // Dependent capture groups in youngHeader() should be the same, so we can just
+                // call it to initialize pauseEvent rather than duplicating code.
+                youngHeader(trace, line);
+                
+                // Track that we've created the event here.
+                isNoDetailsEvent = true;
+        } 
+        
         pauseEvent.setDuration(trace.getDuration() / 1000.d);
         pauseEvent.setHeap(trace.getOccupancyBeforeAfterWithMemoryPoolSizeSummary(2));
         
         if (isNoDetailsEvent && !diary.isPrintCPUTimes()) {
-        	// #457 - Unified-Parallel-NoDetails doesn't write out CPU summary.  We have to 
-        	// publish the event manually in this case. 
-        	// This code should only be called if we also initialized the pauseEvent in the 
-        	// same context.
-        	publish(buildPauseEvent(pauseEvent));
-        	pauseEvent = null;
+                // #457 - Unified-Parallel-NoDetails doesn't write out CPU summary.  We have to 
+                // publish the event manually in this case. 
+                // This code should only be called if we also initialized the pauseEvent in the 
+                // same context.
+                publish(buildPauseEvent(pauseEvent));
+                pauseEvent = null;
         }
     }
 
@@ -287,7 +287,7 @@ public class UnifiedGenerationalParser extends UnifiedGCLogParser implements Uni
     private void initialMark(GCLogTrace trace, String line) {
         if (concurrentCyclePauseEvent != null)
             LOGGER.warning("Pause event not completely recorded: " + pauseEvent.getGcID());
-        concurrentCyclePauseEvent = new GenerationalForwardReference(InitialMark, new Decorators(line), GCID_COUNTER.parse(line).getIntegerGroup(1));
+        concurrentCyclePauseEvent = new GenerationalForwardReference(INITIAL_MARK, new Decorators(line), GCID_COUNTER.parse(line).getIntegerGroup(1));
         concurrentCyclePauseEvent.setStartTime(getClock());
     }
 
@@ -325,7 +325,7 @@ public class UnifiedGenerationalParser extends UnifiedGCLogParser implements Uni
     private void remark(GCLogTrace trace, String line) {
         if (concurrentCyclePauseEvent != null)
             LOGGER.warning("Pause event not recorded and is about to be lost: " + pauseEvent.getGcID());
-        concurrentCyclePauseEvent = new GenerationalForwardReference(Remark, new Decorators(line), GCID_COUNTER.parse(line).getIntegerGroup(1));
+        concurrentCyclePauseEvent = new GenerationalForwardReference(REMARK, new Decorators(line), GCID_COUNTER.parse(line).getIntegerGroup(1));
         concurrentCyclePauseEvent.setStartTime(getClock());
     }
 
@@ -354,50 +354,50 @@ public class UnifiedGenerationalParser extends UnifiedGCLogParser implements Uni
     private void fullGC(GCLogTrace trace, String line) {
         if (pauseEvent == null) {
             if (diary.isPSOldGen())
-                pauseEvent = new GenerationalForwardReference(PSFull, new Decorators(line), super.GCID_COUNTER.parse(line).getIntegerGroup(1));
+                pauseEvent = new GenerationalForwardReference(PS_FULL, new Decorators(line), super.GCID_COUNTER.parse(line).getIntegerGroup(1));
             else
-                pauseEvent = new GenerationalForwardReference(FullGC, new Decorators(line), super.GCID_COUNTER.parse(line).getIntegerGroup(1));
+                pauseEvent = new GenerationalForwardReference(FULL_GC, new Decorators(line), super.GCID_COUNTER.parse(line).getIntegerGroup(1));
             pauseEvent.setStartTime(getClock());
-        } else if (pauseEvent.getGarbageCollectionType() == ParNew) {
+        } else if (pauseEvent.getGarbageCollectionType() == PAR_NEW) {
             pauseEvent.convertToConcurrentModeFailure();
-        } else if (pauseEvent.getGarbageCollectionType() == DefNew) {
+        } else if (pauseEvent.getGarbageCollectionType() == DEF_NEW) {
             pauseEvent.convertToSerialFull();
-        } else if (pauseEvent.getGarbageCollectionType() != ConcurrentModeFailure) {
+        } else if (pauseEvent.getGarbageCollectionType() != CONCURRENT_MODE_FAILURE) {
             LOGGER.warning("Maybe Full Pause event not recorded: " + pauseEvent.getGcID()); //todo: difficult to know if this is a full or a CMF
-            pauseEvent = new GenerationalForwardReference(FullGC, new Decorators(line), super.GCID_COUNTER.parse(line).getIntegerGroup(1));
+            pauseEvent = new GenerationalForwardReference(FULL_GC, new Decorators(line), super.GCID_COUNTER.parse(line).getIntegerGroup(1));
             pauseEvent.setStartTime(getClock());
         }
         
         pauseEvent.setGCCause(trace.gcCause(1, 0));
-    	currentGcId = pauseEvent.getGcID();        
+        currentGcId = pauseEvent.getGcID();        
     }
 
     private void fullGCSummary(GCLogTrace trace, String line) {
-    	boolean isNoDetailsEvent = false;
-    	int gcid = GCLogParser.GCID_COUNTER.parse(line).getIntegerGroup(1);
-    	
-    	if (pauseEvent == null && gcid > currentGcId) {
-        	// #457 - Unified-Parallel file doesn't trigger fullGC() to create pauseEvent. 
-        	// We'll do it manually here.
-    		
-    		// Dependent capture groups in fullGC() should be the same, so we can just
-    		// call fullGC() to initialize the pauseEvent rather than duplicating code.
-    		fullGC(trace, line);
-    		
-    		// Track that we've created the pauseEvent in this context.
-    		isNoDetailsEvent = true;
-    	}     	
-    	
+        boolean isNoDetailsEvent = false;
+        int gcid = GCLogParser.GCID_COUNTER.parse(line).getIntegerGroup(1);
+        
+        if (pauseEvent == null && gcid > currentGcId) {
+                // #457 - Unified-Parallel file doesn't trigger fullGC() to create pauseEvent. 
+                // We'll do it manually here.
+                
+                // Dependent capture groups in fullGC() should be the same, so we can just
+                // call fullGC() to initialize the pauseEvent rather than duplicating code.
+                fullGC(trace, line);
+                
+                // Track that we've created the pauseEvent in this context.
+                isNoDetailsEvent = true;
+        }       
+        
         pauseEvent.setHeap(trace.getOccupancyBeforeAfterWithMemoryPoolSizeSummary(2));
         pauseEvent.setDuration(trace.getDuration() / 1000.0d);
         
         if (isNoDetailsEvent && !diary.isPrintCPUTimes()) {
-        	// #457 - Unified-Parallel-NoDetails doesn't write out CPU summary, so we
-        	// have to publish the event manually in this case. 
-        	// This code should only be called if we also initialized the pauseEvent 
-        	// in the same context.        	
-        	publish(buildPauseEvent(pauseEvent));
-        	pauseEvent = null;
+                // #457 - Unified-Parallel-NoDetails doesn't write out CPU summary, so we
+                // have to publish the event manually in this case. 
+                // This code should only be called if we also initialized the pauseEvent 
+                // in the same context.         
+                publish(buildPauseEvent(pauseEvent));
+                pauseEvent = null;
         }
     }
 
@@ -511,16 +511,16 @@ public class UnifiedGenerationalParser extends UnifiedGCLogParser implements Uni
     private GenerationalGCPauseEvent buildYoungEvent(GenerationalForwardReference forwardReference) {
         GenerationalGCPauseEvent youngCollection = null;
         switch (forwardReference.getGarbageCollectionType()) {
-            case DefNew:
+            case DEF_NEW:
                 youngCollection = new DefNew(forwardReference.getStartTime(), forwardReference.getGCCause(), forwardReference.getDuration());
                 break;
-            case ParNew:
+            case PAR_NEW:
                 youngCollection = new ParNew(forwardReference.getStartTime(), forwardReference.getGCCause(), forwardReference.getDuration());
                 break;
-            case Young:
+            case YOUNG:
                 youngCollection = new YoungGC(forwardReference.getStartTime(), forwardReference.getGCCause(), forwardReference.getDuration());
                 break;
-            case PSYoungGen:
+            case PS_YOUNG_GEN:
                 youngCollection = new PSYoungGen(forwardReference.getStartTime(), forwardReference.getGCCause(), forwardReference.getDuration());
                 break;
             default:
@@ -561,14 +561,14 @@ public class UnifiedGenerationalParser extends UnifiedGCLogParser implements Uni
     private FullGC buildFullGC(GenerationalForwardReference forwardReference) {
         FullGC gc;
         switch (forwardReference.getGarbageCollectionType()) {
-            case PSFull:
+            case PS_FULL:
                 if ( forwardReference.getGCCause().equals(GCCause.JAVA_LANG_SYSTEM))
                     gc = new SystemGC(forwardReference.getStartTime(), forwardReference.getGCCause(), forwardReference.getDuration());
                 else
                     gc = new PSFullGC(forwardReference.getStartTime(), forwardReference.getGCCause(), forwardReference.getDuration());
                 return fillOutFullGC(gc, forwardReference);
-            case FullGC:
-            case Full:
+            case FULL_GC:
+            case FULL:
                 if ( forwardReference.getGCCause().equals(GCCause.JAVA_LANG_SYSTEM))
                     gc = new SystemGC(forwardReference.getStartTime(), forwardReference.getGCCause(), forwardReference.getDuration());
                 else
@@ -586,20 +586,20 @@ public class UnifiedGenerationalParser extends UnifiedGCLogParser implements Uni
 
     private GenerationalGCPauseEvent buildPauseEvent(GenerationalForwardReference forwardReference) {
         switch (forwardReference.getGarbageCollectionType()) {
-            case DefNew:
-            case PSYoungGen:
-            case ParNew:
-            case Young:
+            case DEF_NEW:
+            case PS_YOUNG_GEN:
+            case PAR_NEW:
+            case YOUNG:
                 return buildYoungEvent(forwardReference);
-            case InitialMark:
+            case INITIAL_MARK:
                 return buildInitialMark(forwardReference);
-            case Remark:
+            case REMARK:
                 return buildRemark(forwardReference);
-            case PSFull:
-            case FullGC:
-            case Full:
+            case PS_FULL:
+            case FULL_GC:
+            case FULL:
                 return buildFullGC(forwardReference);
-            case ConcurrentModeFailure:
+            case CONCURRENT_MODE_FAILURE:
                 return buildConcurrentModeFailure(forwardReference);
             default:
                 LOGGER.warning(forwardReference.getGarbageCollectionType() + " is unrecognized");
@@ -610,15 +610,15 @@ public class UnifiedGenerationalParser extends UnifiedGCLogParser implements Uni
 
     private CMSConcurrentEvent buildConcurrentPhase(GenerationalForwardReference values) {
         switch (values.getGarbageCollectionType()) {
-            case Concurrent_Mark:
+            case MARK:
                 return new ConcurrentMark(values.getStartTime(), values.getDuration(), values.getCPUSummary().getKernel() + values.getCPUSummary().getUser(), values.getCPUSummary().getWallClock());
-            case Concurrent_Preclean:
+            case CONCURRENT_PRECLEAN:
                 return new ConcurrentPreClean(values.getStartTime(), values.getDuration(), values.getCPUSummary().getKernel() + values.getCPUSummary().getUser(), values.getCPUSummary().getWallClock());
-            case Abortable_Preclean:
+            case ABORTABLE_PRECLEAN:
                 return new AbortablePreClean(values.getStartTime(), values.getDuration(), values.getCPUSummary().getKernel() + values.getCPUSummary().getUser(), values.getCPUSummary().getWallClock(), false); //todo: if duration is ? 2 minutes, this should be true
-            case Concurrent_Sweep:
+            case CONCURRENT_SWEEP:
                 return new ConcurrentSweep(values.getStartTime(), values.getDuration(), values.getCPUSummary().getKernel() + values.getCPUSummary().getUser(), values.getCPUSummary().getWallClock());
-            case Concurrent_Reset:
+            case CONCURRENT_RESET:
                 return new ConcurrentReset(values.getStartTime(), values.getDuration(), values.getCPUSummary().getKernel() + values.getCPUSummary().getUser(), values.getCPUSummary().getWallClock());
             default:
                 LOGGER.warning(values.getGarbageCollectionType() + " is unrecognized");
