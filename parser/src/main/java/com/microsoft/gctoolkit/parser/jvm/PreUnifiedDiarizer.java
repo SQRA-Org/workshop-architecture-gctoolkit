@@ -765,47 +765,47 @@ public class PreUnifiedDiarizer implements Diarizer {
             CommandLineFlag supportedFlag = CommandLineFlag.fromString(flag);
             if (supportedFlag != null) {
                 switch (supportedFlag) {
-                    case PrintGCApplicationStoppedTime:
+                    case PRINT_GC_APPLICATION_STOPPED_TIME:
                         diary.setState(SupportedFlags.APPLICATION_STOPPED_TIME, flagTurnedOn);
                         break;
 
-                    case PrintGCApplicationConcurrentTime:
+                    case PRINT_GC_APPLICATION_CONCURRENT_TIME:
                         diary.setState(SupportedFlags.APPLICATION_CONCURRENT_TIME, flagTurnedOn);
                         break;
 
-                    case PrintGCTimeStamps:
+                    case PRINT_GC_TIME_STAMPS:
                         break;
 
-                    case PrintGCDetails:
+                    case PRINT_GC_DETAILS:
                         diary.setState(SupportedFlags.GC_DETAILS, flagTurnedOn);
                         if (flagTurnedOn && (diary.isJDK80() || diary.isUnifiedLogging()))
                             diary.setTrue(SupportedFlags.GC_CAUSE);
                         break;
 
-                    case PrintGCCause:
+                    case PRINT_GC_CAUSE:
                         diary.setState(SupportedFlags.GC_CAUSE, flagTurnedOn);
                         break;
 
-                    case PrintTenuringDistribution:
+                    case PRINT_TENURING_DISTRIBUTION:
                         diary.setState(SupportedFlags.TENURING_DISTRIBUTION, flagTurnedOn);
                         break;
 
-                    case PrintAdaptiveSizePolicy:
+                    case PRINT_ADAPTIVE_SIZE_POLICY:
                         diary.setState(SupportedFlags.ADAPTIVE_SIZING, flagTurnedOn);
                         break;
 
-                    case PrintReferenceGC:
+                    case PRINT_REFERENCE_GC:
                         diary.setState(SupportedFlags.PRINT_REFERENCE_GC, flagTurnedOn);
                         break;
 
-                    case PrintHeapAtGC:
+                    case PRINT_HEAP_AT_GC:
                         diary.setState(SupportedFlags.PRINT_HEAP_AT_GC, flagTurnedOn);
                         break;
 
-                    case PrintPromotionFailure:
+                    case PRINT_PROMOTION_FAILURE:
                         diary.setTrue(SupportedFlags.PRINT_PROMOTION_FAILURE);
 
-                    case PrintFLSStatistics:
+                    case PRINT_FLS_STATISTICS:
                         diary.setTrue(SupportedFlags.PRINT_FLS_STATISTICS);
 
                     default:

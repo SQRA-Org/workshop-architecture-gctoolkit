@@ -4,26 +4,28 @@ package com.microsoft.gctoolkit.parser.jvm;
 
 public enum CommandLineFlag {
 
-    PrintGCApplicationStoppedTime("PrintGCApplicationStoppedTime"),
-    PrintGCApplicationConcurrentTime("PrintGCApplicationConcurrentTime"),
-    PrintGCTimeStamps("PrintGCTimeStamps"),
-    PrintGCDetails("PrintGCDetails"),
-    PrintGCCause("PrintGCCause"),
-    PrintTenuringDistribution("PrintTenuringDistribution"),
-    PrintAdaptiveSizePolicy("PrintAdaptiveSizePolicy"),
-    CMSScavengeBeforeRemark("CMSScavengeBeforeRemark"),
-    PrintHeapAtGC("PrintHeapAtGC"),
-    PrintReferenceGC("PrintReferenceGC"),
-    G1LogLevel("G1LogLevel"),
-    G1PrintRegionLivenessInfo("G1PrintRegionLivenessInfo"),
-    G1SummarizeRSetStats("G1SummarizeRSetStats"),
-    PrintPromotionFailure("PrintPromotionFailure"),
-    PrintFLSStatistics("PrintFLSStatistics");
+    PRINT_GC_APPLICATION_STOPPED_TIME("PrintGCApplicationStoppedTime"),
+    PRINT_GC_APPLICATION_CONCURRENT_TIME("PrintGCApplicationConcurrentTime"),
+    PRINT_GC_TIME_STAMPS("PrintGCTimeStamps"),
+    PRINT_GC_DETAILS("PrintGCDetails"),
+    PRINT_GC_CAUSE("PrintGCCause"),
+    PRINT_TENURING_DISTRIBUTION("PrintTenuringDistribution"),
+    PRINT_ADAPTIVE_SIZE_POLICY("PrintAdaptiveSizePolicy"),
+    CMS_SCAVENGE_BEFORE_REMARK("CMSScavengeBeforeRemark"),
+    PRINT_HEAP_AT_GC("PrintHeapAtGC"),
+    PRINT_REFERENCE_GC("PrintReferenceGC"),
+    G1_LOG_LEVEL("G1LogLevel"),
+    G1_PRINT_REGION_LIVENESS_INFO("G1PrintRegionLivenessInfo"),
+    G1_SUMMARIZE_RSET_STATS("G1SummarizeRSetStats"),
+    PRINT_PROMOTION_FAILURE("PrintPromotionFailure"),
+    PRINT_FLS_STATISTICS("PrintFLSStatistics");
 
     public static CommandLineFlag getEnumFromString(String string) {
-        try {
-            return Enum.valueOf(CommandLineFlag.class, string.trim());
-        } catch (IllegalArgumentException ex) {
+        String trimmed = string.trim();
+        for (CommandLineFlag flag : values()) {
+            if (flag.label.equals(trimmed)) {
+                return flag;
+            }
         }
         return null;
     }
