@@ -54,7 +54,7 @@ public class UnifiedJVMEventParser extends UnifiedGCLogParser implements JVMPatt
                 gcPause = true;
             } else if ((trace = SAFEPOINT_REGION.parse(line)) != null) {
                 timeStamp = getClock();
-                safePointReason = ApplicationStoppedTime.VMOperations.valueOf(trace.getGroup(1));
+                safePointReason = ApplicationStoppedTime.VMOperations.fromString(trace.getGroup(1));
             } else if ((trace = LEAVING_SAFEPOINT.parse(line)) != null) {
             } //noop this one.
 

@@ -88,11 +88,11 @@ public class ShenandoahCycle extends GCEvent {
     }
 
     enum Phases {
-        ConcurrentReset, Pause_Initial_Mark,
-        Concurrent_Marking, Concurrent_precleaning,
-        Pause_Final_Mark, Concurrent_cleanup,
-        Concurrent_evacuation, Pause_Init_Update_Refs,
-        Concurrent_update_references, Pause_Final_Update_Refs;
+        CONCURRENT_RESET, PAUSE_INITIAL_MARK,
+        CONCURRENT_MARKING, CONCURRENT_PRECLEANING,
+        PAUSE_FINAL_MARK, CONCURRENT_CLEANUP,
+        CONCURRENT_EVACUATION, PAUSE_INIT_UPDATE_REFS,
+        CONCURRENT_UPDATE_REFERENCES, PAUSE_FINAL_UPDATE_REFS;
     }
 
 

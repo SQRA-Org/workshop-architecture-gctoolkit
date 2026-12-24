@@ -54,18 +54,34 @@ public class ApplicationStoppedTime extends JVMEvent {
     }
 
     public enum VMOperations {
-        BulkRevokeBias(false), CGC_Operation(true), Cleanup(false),
-        Deoptimize(true), EnableBiasedLocking(false), Exit(false),
-        G1CollectForAllocation(true), RevokeBias(false);
+        BULK_REVOKE_BIAS("BulkRevokeBias", false),
+        CGC_OPERATION("CGC_Operation", true),
+        CLEANUP("Cleanup", false),
+        DEOPTIMIZE("Deoptimize", true),
+        ENABLE_BIASED_LOCKING("EnableBiasedLocking", false),
+        EXIT("Exit", false),
+        G1_COLLECT_FOR_ALLOCATION("G1CollectForAllocation", true),
+        REVOKE_BIAS("RevokeBias", false);
 
+        private final String label;
         private final boolean collection;
 
         public boolean isCollection() {
             return collection;
         }
 
-        VMOperations(boolean collection) {
+        VMOperations(String label, boolean collection) {
+            this.label = label;
             this.collection = collection;
+        }
+
+        public static VMOperations fromString(String label) {
+            for (VMOperations operation : values()) {
+                if (operation.label.equals(label)) {
+                    return operation;
+                }
+            }
+            throw new IllegalArgumentException("Unknown VM operation: " + label);
         }
     }
 }

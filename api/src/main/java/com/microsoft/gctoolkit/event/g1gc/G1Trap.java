@@ -21,7 +21,7 @@ public class G1Trap extends G1GCPauseEvent {
 
     private static final Logger LOGGER = Logger.getLogger(G1Trap.class.getName());
 
-    private static final String message = "Internal EventSource Error @ ";
+    private static final String MESSAGE = "Internal EventSource Error @ ";
 
     public G1Trap() {
         super(new DateTimeStamp(0.0d), GarbageCollectionTypes.G1Trap, GCCause.UNKNOWN_GCCAUSE, 0.0d);
@@ -32,7 +32,7 @@ public class G1Trap extends G1GCPauseEvent {
     private void trap(Exception e) {
         if (errorCount > 100) return;
         errorCount++;
-        LOGGER.log(Level.INFO, message + super.getDateTimeStamp().toString());
+        LOGGER.log(Level.INFO, MESSAGE + super.getDateTimeStamp().toString());
     }
 
     @Override
