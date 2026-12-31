@@ -193,14 +193,15 @@ public class Decorators {
 
     public Optional<UnifiedLoggingLevel> getLogLevel() {
         String level = decoratorGroups[LOG_LEVEL_GROUP];
-        if (level != null)
-            try {
-                return Optional.of(UnifiedLoggingLevel.valueOf(unboxValue(level)));
-            } catch (IllegalArgumentException e) {
-                LOGGER.fine("No such debug level: " + level);
-                LOGGER.fine(e.getMessage());
-                return Optional.empty();
+        if (level != null) {
+            String label = unboxValue(level);
+            for (UnifiedLoggingLevel loggingLevel : UnifiedLoggingLevel.values()) {
+                if (loggingLevel.getLabel().equals(label)) {
+                    return Optional.of(loggingLevel);
+                }
             }
+            LOGGER.fine(() -> "No such debug level: " + level);
+        }
         return Optional.empty();
     }
 

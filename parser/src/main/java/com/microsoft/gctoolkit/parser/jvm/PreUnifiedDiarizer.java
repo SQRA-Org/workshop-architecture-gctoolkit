@@ -816,31 +816,31 @@ public class PreUnifiedDiarizer implements Diarizer {
                 GarbageCollectorFlag gcFlag = GarbageCollectorFlag.fromString(flag);
                 if (gcFlag != null) {
                     switch (gcFlag) {
-                        case UseSerialGC:
+                        case USE_SERIAL_GC:
                             setGCFlags |= (flagTurnedOn) ? 0x1 : 0x100;
                             break;
 
-                        case UseParallelGC:
+                        case USE_PARALLEL_GC:
                             setGCFlags |= (flagTurnedOn) ? 0x2 : 0x200;
                             break;
 
-                        case UseParallelOldGC:
+                        case USE_PARALLEL_OLD_GC:
                             setGCFlags |= (flagTurnedOn) ? 0x4 : 0x400;
                             break;
 
-                        case UseParNewGC:
+                        case USE_PAR_NEW_GC:
                             setGCFlags |= (flagTurnedOn) ? 0x8 : 0x800;
                             break;
 
-                        case UseConcMarkSweepGC:
+                        case USE_CONC_MARK_SWEEP_GC:
                             setGCFlags |= (flagTurnedOn) ? 0x10 : 0x1000;
                             break;
 
-                        case CMSIncrementialMode:
+                        case CMS_INCREMENTAL_MODE:
                             setGCFlags |= (flagTurnedOn) ? 0x20 : 0;
                             break;
 
-                        case UseG1GC:
+                        case USE_G1_GC:
                             setGCFlags |= (flagTurnedOn) ? 0x40 : 0x4000;
                             break;
 

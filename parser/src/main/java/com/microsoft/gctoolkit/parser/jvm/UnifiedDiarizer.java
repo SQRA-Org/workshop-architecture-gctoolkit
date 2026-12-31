@@ -111,14 +111,14 @@ public class UnifiedDiarizer implements Diarizer {
             UnifiedLoggingLevel logLevel = decorators.getLogLevel().get();
             if (decorators.tagsContain("gc,age"))
                 diary.setTrue(TENURING_DISTRIBUTION);
-            else if (decorators.tagsContain("ref") && logLevel.isGreaterThanOrEqualTo(UnifiedLoggingLevel.debug))
+            else if (decorators.tagsContain("ref") && logLevel.isGreaterThanOrEqualTo(UnifiedLoggingLevel.DEBUG))
                 diary.setTrue(PRINT_REFERENCE_GC);
-            else if (decorators.tagsContain("gc,phases") && logLevel.isGreaterThanOrEqualTo(UnifiedLoggingLevel.debug))
+            else if (decorators.tagsContain("gc,phases") && logLevel.isGreaterThanOrEqualTo(UnifiedLoggingLevel.DEBUG))
                 diary.setTrue(GC_DETAILS);
             else if ( decorators.tagsContain("gc,ergo"))
                 diary.setTrue(ADAPTIVE_SIZING);
             else if (decorators.tagsContain("gc,cpu"))
-            	diary.setTrue(PRINT_CPU_TIMES);
+                diary.setTrue(PRINT_CPU_TIMES);
             
             if (decorators.tagsContain("safepoint"))
                 diary.setTrue(APPLICATION_STOPPED_TIME, APPLICATION_CONCURRENT_TIME);
@@ -138,7 +138,7 @@ public class UnifiedDiarizer implements Diarizer {
                     diary.setTrue(GC_DETAILS);
                 } else if (decorators.tagsContain("gc,ref"))
                     diary.setTrue(PRINT_REFERENCE_GC);
-                else if (decorators.tagsContain("gc,heap") && decorators.getLogLevel().get() == UnifiedLoggingLevel.debug)
+                else if (decorators.tagsContain("gc,heap") && decorators.getLogLevel().get() == UnifiedLoggingLevel.DEBUG)
                     diary.setTrue(PRINT_HEAP_AT_GC);
             } else if (diary.isShenandoah()) {
                 if (decorators.tagsContain("gc,task") || decorators.tagsContain("gc,start"))

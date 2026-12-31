@@ -6,9 +6,9 @@ import java.util.Map;
 
 public enum JVMFlags {
 
-    PrintGCApplicationConcurrentTime("PrintGCApplicationConcurrentTime"),
-    PrintGCApplicationStoppedTime("PrintGCApplicationStoppedTime"),
-    Unknown("unknown");
+    PRINT_GC_APPLICATION_CONCURRENT_TIME("PrintGCApplicationConcurrentTime"),
+    PRINT_GC_APPLICATION_STOPPED_TIME("PrintGCApplicationStoppedTime"),
+    UNKNOWN("unknown");
 
     private final String label;
 

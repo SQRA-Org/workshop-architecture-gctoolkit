@@ -4,11 +4,11 @@ package com.microsoft.gctoolkit.parser.unified;
 
 public enum UnifiedLoggingLevel {
 
-    trace("trace"),
-    debug("debug"),
-    info("info"),
-    warning("warning"),
-    error("error");
+    TRACE("trace"),
+    DEBUG("debug"),
+    INFO("info"),
+    WARNING("warning"),
+    ERROR("error");
 
     private final String label;
 
