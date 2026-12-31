@@ -5,18 +5,23 @@ package com.microsoft.gctoolkit.parser.jvm;
 
 public enum GarbageCollectorFlag {
 
-    UseG1GC("UseG1GC"),
-    UseParNewGC("UseParNewGC "),
-    UseConcMarkSweepGC("UseConcMarkSweepGC"),
-    UseParallelGC("UseParallelGC"),
-    UseParallelOldGC("UseParallelOldGC"),
-    UseSerialGC("UseSerialGC"),
-    CMSIncrementialMode("CMSIncrementalMode");
+    USE_G1_GC("UseG1GC", "UseG1GC"),
+    USE_PAR_NEW_GC("UseParNewGC ", "UseParNewGC"),
+    USE_CONC_MARK_SWEEP_GC("UseConcMarkSweepGC", "UseConcMarkSweepGC"),
+    USE_PARALLEL_GC("UseParallelGC", "UseParallelGC"),
+    USE_PARALLEL_OLD_GC("UseParallelOldGC", "UseParallelOldGC"),
+    USE_SERIAL_GC("UseSerialGC", "UseSerialGC"),
+    CMS_INCREMENTAL_MODE("CMSIncrementalMode", "CMSIncrementialMode");
 
     public static GarbageCollectorFlag getEnumFromString(String string) {
-        try {
-            return Enum.valueOf(GarbageCollectorFlag.class, string.trim());
-        } catch (IllegalArgumentException ex) {
+        if (string == null) {
+            return null;
+        }
+        String trimmed = string.trim();
+        for (GarbageCollectorFlag flag : values()) {
+            if (flag.flagName.equals(trimmed)) {
+                return flag;
+            }
         }
         return null;
     }
@@ -26,9 +31,11 @@ public enum GarbageCollectorFlag {
     }
 
     private final String label;
+    private final String flagName;
 
-    GarbageCollectorFlag(String label) {
+    GarbageCollectorFlag(String label, String flagName) {
         this.label = label;
+        this.flagName = flagName;
     }
 
     public String getLabel() {
